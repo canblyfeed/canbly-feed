@@ -4,3 +4,4 @@ __pycache__/
 *.tmp.mp4
 !docs/**/*.html
 !docs/*.html
+package-lock.json
