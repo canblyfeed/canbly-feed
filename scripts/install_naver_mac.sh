@@ -11,7 +11,7 @@ echo "{\"blog_id\": \"$BLOG_ID\"}" > config.json
 python3 -m venv venv
 ./venv/bin/pip install -q --upgrade pip playwright
 ./venv/bin/python -m playwright install chromium
-# 매일 아침 8시 30분 자동 실행 (맥이 잠자기였다면 깨어난 뒤 실행)
+# 매일 저녁 9시 자동 실행 (맥이 잠자기였다면 깨어난 뒤 실행)
 PLIST="$HOME/Library/LaunchAgents/com.canbly.naverdraft.plist"
 mkdir -p "$HOME/Library/LaunchAgents" "$HOME/.canbly/logs"
 cat > "$PLIST" <<P
@@ -23,7 +23,7 @@ cat > "$PLIST" <<P
   <string>/bin/bash</string><string>-c</string>
   <string>cd "$DIR" &amp;&amp; curl -fsSL https://raw.githubusercontent.com/canblyfeed/canbly-feed/main/scripts/naver_draft.py -o naver_draft.py; ./venv/bin/python naver_draft.py</string>
  </array>
- <key>StartCalendarInterval</key><dict><key>Hour</key><integer>8</integer><key>Minute</key><integer>30</integer></dict>
+ <key>StartCalendarInterval</key><dict><key>Hour</key><integer>21</integer><key>Minute</key><integer>0</integer></dict>
  <key>StandardOutPath</key><string>$HOME/.canbly/logs/launchd.log</string>
  <key>StandardErrorPath</key><string>$HOME/.canbly/logs/launchd.log</string>
 </dict></plist>
