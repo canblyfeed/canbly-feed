@@ -1,0 +1,197 @@
+"""캔블리 네이버 블로그 임시저장 자동화 (캔블리님 컴퓨터에서 실행)
+
+하는 일: GitHub에 올라온 오늘 글(blog/<날짜>/post.json + 이미지)을 받아서
+네이버 블로그 글쓰기 화면에 제목·본문·이미지를 넣고 [저장](임시저장)만 누른다. 발행은 절대 하지 않는다.
+
+처음 한 번:  python3 naver_draft.py --login      ← 열린 창에서 캔블리님이 직접 네이버 로그인
+매일(자동):  python3 naver_draft.py                ← 오늘 날짜 글을 임시저장
+특정 날짜:   python3 naver_draft.py --date 2026-12-02 --watch   ← 화면을 보면서 실행(저장 전 확인)
+
+설정: 같은 폴더의 config.json  {"blog_id": "네이버 블로그 아이디"}
+"""
+import argparse, datetime, json, os, sys, time, urllib.error, urllib.request
+
+from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
+
+HOME = os.path.join(os.path.expanduser('~'), '.canbly')
+PROFILE = os.path.join(HOME, 'naver-profile')     # 로그인 상태가 저장되는 전용 크롬 프로필
+WORK = os.path.join(HOME, 'blog')
+LOGS = os.path.join(HOME, 'logs')
+RAW = 'https://raw.githubusercontent.com/canblyfeed/canbly-feed/main/blog/{date}/{name}'
+KST = datetime.timezone(datetime.timedelta(hours=9))
+
+
+def log(*a):
+    os.makedirs(LOGS, exist_ok=True)
+    line = datetime.datetime.now(KST).strftime('%m-%d %H:%M:%S ') + ' '.join(str(x) for x in a)
+    print(line, flush=True)
+    with open(os.path.join(LOGS, 'naver_draft.log'), 'a', encoding='utf-8') as f:
+        f.write(line + '\n')
+
+
+def download(date):
+    """오늘 글과 이미지를 내려받는다"""
+    d = os.path.join(WORK, date)
+    os.makedirs(d, exist_ok=True)
+    with urllib.request.urlopen(RAW.format(date=date, name='post.json'), timeout=30) as r:
+        post = json.loads(r.read().decode('utf-8'))
+    for b in post['blocks']:
+        if b['t'] == 'img':
+            p = os.path.join(d, b['file'])
+            urllib.request.urlretrieve(RAW.format(date=date, name=b['file']), p)
+    return post, d
+
+
+def open_browser(p, headless=False):
+    os.makedirs(PROFILE, exist_ok=True)
+    opts = dict(user_data_dir=PROFILE, headless=headless, viewport={'width': 1400, 'height': 900}, locale='ko-KR',
+                args=['--disable-blink-features=AutomationControlled'])
+    try:
+        ctx = p.chromium.launch_persistent_context(channel='chrome', **opts)   # 설치된 크롬 사용
+    except Exception:
+        ctx = p.chromium.launch_persistent_context(**opts)
+    ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin='https://blog.naver.com')
+    return ctx
+
+
+def editor_frame(page):
+    """글쓰기 편집기가 들어 있는 프레임(구 주소는 mainFrame 안, 새 주소는 페이지 자체)"""
+    for _ in range(40):
+        for fr in [page.main_frame] + page.frames:
+            try:
+                if fr.locator('.se-documentTitle').count():
+                    return fr
+            except Exception:
+                pass
+        time.sleep(0.5)
+    raise RuntimeError('글쓰기 편집기를 찾지 못했습니다 (로그인이 풀렸을 수 있습니다. --login 으로 다시 로그인하세요)')
+
+
+def close_popups(fr):
+    for sel in ['.se-popup-button-cancel', '.se-help-panel-close-button', 'button.se-popup-close-button']:
+        try:
+            loc = fr.locator(sel)
+            if loc.count() and loc.first.is_visible():
+                loc.first.click()
+                time.sleep(0.5)
+        except Exception:
+            pass
+
+
+def paste_html(page, fr, html):
+    """본문 커서 위치에 HTML을 붙여넣는다 (굵게·줄바꿈 유지)"""
+    ok = fr.evaluate("""(h) => {
+      const t = document.activeElement || document.body;
+      const dt = new DataTransfer();
+      dt.setData('text/html', h);
+      dt.setData('text/plain', h.replace(/<br\\s*\\/?>/g,'\\n').replace(/<\\/p>/g,'\\n').replace(/<[^>]+>/g,''));
+      const ev = new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true});
+      t.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    }""", html)
+    if not ok:  # 편집기가 붙여넣기를 받지 않으면 글자만 직접 입력
+        import re
+        txt = re.sub(r'<br\s*/?>', '\n', html)
+        txt = re.sub(r'</p>', '\n', txt)
+        txt = re.sub(r'<[^>]+>', '', txt)
+        for line in txt.strip().split('\n'):
+            page.keyboard.type(line)
+            page.keyboard.press('Enter')
+    time.sleep(0.8)
+
+
+def to_end(page, fr):
+    """본문 맨 끝 문단으로 커서 이동"""
+    last = fr.locator('.se-component.se-text .se-text-paragraph').last
+    last.click()
+    page.keyboard.press('End')
+    page.keyboard.press('Control+End' if sys.platform != 'darwin' else 'Meta+ArrowDown')
+
+
+def add_image(page, fr, path):
+    before = fr.locator('.se-component.se-image').count()
+    btn = fr.locator('button.se-image-toolbar-button, button[data-name="image"]').first
+    with page.expect_file_chooser(timeout=15000) as fc:
+        btn.click()
+    fc.value.set_files(path)
+    for _ in range(60):  # 업로드 끝날 때까지
+        if fr.locator('.se-component.se-image').count() > before:
+            break
+        time.sleep(0.5)
+    else:
+        raise RuntimeError(f'이미지 업로드가 끝나지 않았습니다: {os.path.basename(path)}')
+    time.sleep(1.0)
+    to_end(page, fr)
+
+
+def write_draft(date, watch=False):
+    cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'config.json'), encoding='utf-8'))
+    done = os.path.join(HOME, 'done', date)
+    if os.path.exists(done) and not watch:
+        log(date, '이미 임시저장한 글입니다. 건너뜁니다')
+        return
+    post, d = download(date)
+    log(date, '글 받음:', post['title'])
+    with sync_playwright() as p:
+        ctx = open_browser(p)
+        page = ctx.pages[0] if ctx.pages else ctx.new_page()
+        page.goto(f"https://blog.naver.com/{cfg['blog_id']}?Redirect=Write&", wait_until='domcontentloaded')
+        fr = editor_frame(page)
+        time.sleep(2)
+        close_popups(fr)
+        # 제목
+        fr.locator('.se-documentTitle .se-text-paragraph').first.click()
+        page.keyboard.type(post['title'], delay=20)
+        # 본문
+        fr.locator('.se-component.se-text .se-text-paragraph').first.click()
+        for b in post['blocks']:
+            if b['t'] == 'text':
+                paste_html(page, fr, b['html'])
+            elif b['t'] == 'img':
+                add_image(page, fr, os.path.join(d, b['file']))
+        if post.get('tags'):
+            paste_html(page, fr, '<p>' + ' '.join('#' + t for t in post['tags']) + '</p>')
+        os.makedirs(LOGS, exist_ok=True)
+        shot = os.path.join(LOGS, f'{date}_before_save.png')
+        page.screenshot(path=shot, full_page=False)
+        if watch:
+            input('화면을 확인하고, 임시저장하려면 Enter (그만두려면 창을 닫으세요) ')
+        # [저장] = 임시저장. [발행]은 누르지 않는다
+        save = fr.get_by_role('button', name='저장', exact=True)
+        if not save.count():
+            save = page.get_by_role('button', name='저장', exact=True)
+        save.first.click()
+        time.sleep(3)
+        page.screenshot(path=os.path.join(LOGS, f'{date}_saved.png'))
+        os.makedirs(os.path.dirname(done), exist_ok=True)
+        open(done, 'w').write(datetime.datetime.now(KST).isoformat())
+        log(date, '임시저장 완료')
+        ctx.close()
+
+
+def login():
+    with sync_playwright() as p:
+        ctx = open_browser(p)
+        page = ctx.pages[0] if ctx.pages else ctx.new_page()
+        page.goto('https://nid.naver.com/nidlogin.login')
+        input('열린 창에서 네이버에 로그인하세요("로그인 상태 유지" 체크). 끝나면 여기서 Enter ')
+        ctx.close()
+    print('로그인 상태가 저장됐습니다.')
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--login', action='store_true')
+    ap.add_argument('--date', default=datetime.datetime.now(KST).date().isoformat())
+    ap.add_argument('--watch', action='store_true', help='저장 전에 멈추고 확인')
+    a = ap.parse_args()
+    if a.login:
+        login()
+    else:
+        try:
+            write_draft(a.date, a.watch)
+        except urllib.error.HTTPError as e:
+            log(a.date, '오늘 글이 아직 없습니다', e)
+        except Exception as e:
+            log(a.date, '실패:', repr(e))
+            raise
