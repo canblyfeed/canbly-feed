@@ -124,6 +124,59 @@ def add_image(page, fr, path):
     to_end(page, fr)
 
 
+def last_is_text_after(fr, comp):
+    """comp(인용구) 뒤에 커서를 둘 본문 문단이 있는지"""
+    return fr.evaluate("""(q) => {
+      const ps = [...document.querySelectorAll('.se-component.se-text .se-text-paragraph')];
+      const p = ps[ps.length - 1];
+      return !!p && !!(q.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }""", comp.element_handle())
+
+
+def add_quote(page, fr, text, cite=''):
+    """네이버 편집기 [인용구]를 넣고 글을 입력한다. 버튼을 못 찾으면 굵은 문단으로 대신 넣는다"""
+    def fallback(why):
+        log('인용구 대신 일반 문단으로 넣음:', why)
+        paste_html(page, fr, '<p><b>“' + text.replace('\n', '<br>') + '”</b></p>')
+
+    btn = fr.locator('button[data-name="quotation"], button.se-insert-quotation-default-toolbar-button').first
+    if not btn.count():
+        return fallback('인용구 버튼 없음')
+    before = fr.locator('.se-component.se-quotation').count()
+    btn.click()
+    for _ in range(20):
+        if fr.locator('.se-component.se-quotation').count() > before:
+            break
+        time.sleep(0.5)
+    else:
+        return fallback('인용구가 생기지 않음')
+    time.sleep(0.5)
+    q = fr.locator('.se-component.se-quotation').last
+    q.locator('.se-quote .se-text-paragraph, .se-text-paragraph').first.click()
+    lines = text.split('\n')
+    for i, line in enumerate(lines):
+        page.keyboard.type(line, delay=10)
+        if i < len(lines) - 1:
+            page.keyboard.press('Enter')
+    if cite and q.locator('.se-cite .se-text-paragraph').count():
+        q.locator('.se-cite .se-text-paragraph').first.click()
+        page.keyboard.type(cite, delay=10)
+    time.sleep(0.5)
+    # 인용구 밖(뒤 문단)으로 나가기
+    if not last_is_text_after(fr, q):
+        q.locator('.se-text-paragraph').last.click()
+        page.keyboard.press('End')
+        for _ in range(3):
+            page.keyboard.press('ArrowDown')
+            time.sleep(0.3)
+            if last_is_text_after(fr, q):
+                break
+        else:
+            log('경고: 인용구 뒤 문단을 찾지 못했습니다. 임시저장 글에서 순서를 확인해 주세요')
+            return
+    to_end(page, fr)
+
+
 def write_draft(date, watch=False):
     cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'config.json'), encoding='utf-8'))
     done = os.path.join(HOME, 'done', date)
@@ -149,6 +202,8 @@ def write_draft(date, watch=False):
                 paste_html(page, fr, b['html'])
             elif b['t'] == 'img':
                 add_image(page, fr, os.path.join(d, b['file']))
+            elif b['t'] == 'quote':
+                add_quote(page, fr, b['text'], b.get('cite', ''))
         if post.get('tags'):
             paste_html(page, fr, '<p>' + ' '.join('#' + t for t in post['tags']) + '</p>')
         os.makedirs(LOGS, exist_ok=True)
