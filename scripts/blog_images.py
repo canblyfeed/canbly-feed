@@ -1,4 +1,4 @@
-"""캔블리 블로그 이미지 만들기
+"""마케팅 도서관 블로그 이미지 만들기
 
 python3 scripts/blog_images.py blog/2026-12-02
   → blog/<날짜>/post.json 의 "images" 목록대로 PNG(1080×1080)를 만든다.
@@ -9,15 +9,15 @@ python3 scripts/blog_images.py blog/2026-12-02
   case       : 제작 사례. site, tag, title, sub (PC + 휴대폰 목업)
   insight    : 인사이트 인용. eyebrow, title, desc, box
   cta        : 카카오톡 문의 카드 (QR 포함). title, desc
-글자 강조: [[초록 글자]] 로 감싸면 초록색. 줄바꿈은 \n
+글자 강조: [[파랑 글자]] 로 감싸면 포인트 파랑색. 줄바꿈은 \n
 """
 import base64, html, io, json, os, re, sys
 import qrcode
 from playwright.sync_api import sync_playwright
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NAVY, GREEN, LIGHT = '#1F2430', '#1FB58F', '#F2F3F5'
-KAKAO = 'https://pf.kakao.com/_iScmX/chat'
+NAVY, GREEN, LIGHT = '#152541', '#4F7DF3', '#F2F3F5'  # GREEN은 이름만 남은 포인트색(파랑)
+KAKAO = 'https://pf.kakao.com/_Qsepn/chat'
 FONT = 'file://' + os.path.join(R, 'node_modules/pretendard/dist/web/static/pretendard.css')
 
 
@@ -27,7 +27,8 @@ def b64(path):
         return f'data:image/{ext};base64,' + base64.b64encode(f.read()).decode()
 
 
-ICON = b64(os.path.join(R, 'assets/brand/canbly_c_icon.png'))
+ICON_NAVY = b64(os.path.join(R, 'assets/brand/mktlib_symbol_navy.png'))
+ICON_WHITE = b64(os.path.join(R, 'assets/brand/mktlib_symbol_white.png'))
 
 
 def t(s):
@@ -38,7 +39,8 @@ def t(s):
 
 
 def logo(color):
-    return f'<div class="logo"><img src="{ICON}"><span style="color:{color}">Canbly</span></div>'
+    icon = ICON_WHITE if color.upper() == '#FFFFFF' else ICON_NAVY
+    return f'<div class="logo"><img src="{icon}"><span style="color:{color}">마케팅 도서관</span></div>'
 
 
 def site_img(site, name='desktop.jpg'):
@@ -49,7 +51,7 @@ BASE = f"""<link rel="stylesheet" href="{FONT}"><style>
 *{{margin:0;padding:0;box-sizing:border-box}}
 body{{width:1080px;height:1080px;font-family:Pretendard,sans-serif;letter-spacing:-0.02em;word-break:keep-all;overflow:hidden}}
 em{{font-style:normal;color:{GREEN}}}
-.logo{{display:flex;align-items:center;gap:12px}}.logo img{{height:58px}}.logo span{{font-size:52px;font-weight:700;letter-spacing:-0.03em}}
+.logo{{display:flex;align-items:center;gap:12px}}.logo img{{height:58px}}.logo span{{font-size:46px;font-weight:700;letter-spacing:-0.03em}}
 .eb{{font-size:26px;font-weight:600;letter-spacing:.18em;color:{GREEN}}}
 </style>"""
 
@@ -61,7 +63,7 @@ def cover(d):
  <div style="position:absolute;left:30px;top:30px;right:-10px;bottom:-26px;border:5px solid {NAVY}"></div>
  <img src="{site_img(d['site'])}" style="position:absolute;left:0;top:0;width:880px;height:440px;object-fit:cover;object-position:top">
 </div>
-<div class="eb" style="margin-top:78px">{t(d.get('eyebrow', 'CANBLY · HOMEPAGE'))}</div>
+<div class="eb" style="margin-top:78px">{t(d.get('eyebrow', 'MARKETING LIBRARY · HOMEPAGE'))}</div>
 <div style="font-size:40px;font-weight:600;color:#4A5160;margin-top:18px;letter-spacing:.06em">{t(d['sub'])}</div>
 <div style="font-size:92px;font-weight:800;line-height:1.18;color:{NAVY};margin-top:14px;letter-spacing:.02em">{t(d['title'])}</div>
 </body>"""
@@ -104,7 +106,7 @@ def insight(d):
 <div style="position:relative;border:3px solid {NAVY};height:940px;display:flex;flex-direction:column;align-items:center;padding:56px 90px 0;text-align:center">
  <div style="{q};left:40px;top:70px">“</div><div style="{q};right:40px;bottom:-60px">”</div>
  {logo(NAVY)}
- <div class="eb" style="margin-top:120px">{t(d.get('eyebrow', 'CANBLY INSIGHT'))}</div>
+ <div class="eb" style="margin-top:120px">{t(d.get('eyebrow', 'MARKETING LIBRARY INSIGHT'))}</div>
  <div style="font-size:84px;font-weight:800;line-height:1.25;color:{NAVY};margin-top:26px">{t(d['title'])}</div>
  <div style="font-size:36px;color:#4A5160;line-height:1.6;margin-top:36px">{t(d['desc'])}</div>
  <div style="background:{NAVY};color:#fff;font-size:44px;font-weight:800;line-height:1.4;padding:30px 50px;margin-top:56px">{t(d['box'])}</div>
@@ -121,7 +123,7 @@ def cta(d):
 {logo('#FFFFFF')}
 <div class="eb" style="margin-top:60px">FREE CHECK</div>
 <div style="font-size:78px;font-weight:800;line-height:1.28;color:#fff;margin-top:22px">{t(d.get('title', '우리 가게 홈페이지\n[[무료로 진단]]해 드려요'))}</div>
-<div style="font-size:36px;color:#C9CED8;line-height:1.6;margin-top:30px">{t(d.get('desc', '카카오톡 채널 캔블리로\n주소만 보내주세요'))}</div>
+<div style="font-size:36px;color:#C9CED8;line-height:1.6;margin-top:30px">{t(d.get('desc', '카카오톡 채널 마케팅 도서관으로\n주소만 보내주세요'))}</div>
 <div style="display:flex;gap:40px;align-items:center;margin-top:56px">
  <img src="{qsrc}" style="width:230px;height:230px;border-radius:12px">
  <div style="text-align:left"><div style="background:#FEE500;color:#191919;font-size:40px;font-weight:800;padding:24px 36px;border-radius:14px">카카오톡 상담하기</div>
