@@ -1,8 +1,8 @@
 name: 인스타 릴스 자동 발행
 on:
-  # 월·수·금 23:00 (한국 시간). reels/<날짜>/approved.txt(캔블리님 허락)가 있는 편만 올라간다. GitHub 사정으로 몇 분~수십 분 늦을 수 있음
+  # 월·수·금 20:00 (한국 시간). .github/auto-publish.txt가 있으면 허락 없이 자동 발행, 없으면 approved.txt가 있는 편만. GitHub 사정으로 몇 분~수십 분 늦을 수 있음
   schedule:
-    - cron: '0 14 * * 1,3,5'
+    - cron: '0 11 * * 1,3,5'
   push:
     paths: ['.github/dryrun-reel.txt', 'reels/*/approved.txt']   # dryrun-reel.txt: 점검만 / approved.txt: 23시 이후 허락이면 바로 발행
   workflow_dispatch:

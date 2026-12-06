@@ -9,12 +9,12 @@ import os,sys,json,time,glob,datetime,urllib.request,urllib.parse
 
 KST=datetime.timezone(datetime.timedelta(hours=9))
 # publish.yml의 cron과 똑같이 맞춘다 (UTC 기준)
-SLOT_BY_CRON={'0 23 * * 0,2,4':1,'0 5 * * 1,3,5':2,'0 11 * * 1,3,5':3}
+SLOT_BY_CRON={'0 3 * * 1,3,5':1}  # 2026-12-06부터 하루 1편(12:00)
 
 now=datetime.datetime.now(KST)
 cron=os.environ.get('CRON_SCHEDULE','')
 slot=os.environ.get('POST_SLOT') or SLOT_BY_CRON.get(cron)
-if not slot: slot=1 if now.hour<14 else 2 if now.hour<20 else 3
+if not slot: slot=1
 slot=int(slot)
 date=os.environ.get('POST_DATE') or now.date().isoformat()
 dry=os.environ.get('DRY_RUN','false').lower()=='true'

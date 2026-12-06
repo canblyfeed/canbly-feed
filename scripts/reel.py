@@ -25,7 +25,7 @@ from PIL import Image,ImageDraw,ImageFont,ImageFilter
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FD=os.path.join(R,'node_modules/pretendard/dist/public/static/')
 W,H,FPS=1080,1920,30
-G=(31,194,139);RED=(229,72,77);WHITE=(255,255,255);DARK=(15,21,18);SUBC=(217,225,220)
+G=(124,163,255);RED=(229,72,77);WHITE=(255,255,255);DARK=(12,23,48);SUBC=(214,222,238)
 _fc={}
 def font(w,s):
     k=(w,s)
@@ -36,7 +36,7 @@ def A(c,a):return tuple(c)+(int(255*max(0,min(1,a))),)
 
 def background():
     y=np.linspace(0,1,H)[:,None];x=np.linspace(0,1,W)[None,:]
-    top=np.array([22,33,28]);bot=np.array([15,21,18]);gl=np.array([29,74,60])
+    top=np.array([21,37,65]);bot=np.array([12,23,48]);gl=np.array([39,64,122])
     base=np.stack([top[i]*(1-y)+bot[i]*y+0*x for i in range(3)],-1)
     d=np.sqrt(((x-0.85)*W)**2+((y-0.12)*H)**2);g=(np.clip(1-d/1000,0,1)*0.6)[...,None]
     return Image.fromarray((base*(1-g)+gl*g).astype(np.uint8)).convert('RGBA')
@@ -157,7 +157,7 @@ def render(folder):
                     cy=c.get('y',900)  # 카드 위쪽 위치
                     cv=cv.crop((0,MY-40,W,MY+BAR+CH+60));al=cv.getchannel('A').point(lambda v:int(v*ca));cv.putalpha(al)
                     img.alpha_composite(cv,(0,cy-40+int(30*(1-ca))));d=ImageDraw.Draw(img)
-            d.text((W-80,262),'@can_bly_official',font=font('Bold',30),fill=(235,240,237),anchor='ra',stroke_width=2,stroke_fill=(0,0,0))
+            d.text((W-80,262),'@mktlib_official',font=font('Bold',30),fill=(235,240,250),anchor='ra',stroke_width=2,stroke_fill=(0,0,0))
             # 훅(큰 자막)은 얼굴 아래(가슴 높이), 말 자막은 그 아래. 박스 대신 검은 테두리
             if 'hook' in b:
                 hf=font('ExtraBold',84);y=1180;lines=b['hook'].split('\n')
@@ -175,11 +175,11 @@ def render(folder):
             continue
         img=BG.copy();d=ImageDraw.Draw(img)
         # 머리: 진행 막대 + 시리즈 + 계정
-        d.rectangle((80,212,1000,220),fill=(60,72,66));d.rectangle((80,212,80+int(920*(n+1)/N),220),fill=G)
+        d.rectangle((80,212,1000,220),fill=(52,68,104));d.rectangle((80,212,80+int(920*(n+1)/N),220),fill=G)
         if tag:
             tw=d.textlength(tag,font=font('ExtraBold',36))
             d.rounded_rectangle((80,250,80+tw+48,312),14,fill=G);d.text((104,258),tag,font=font('ExtraBold',36),fill=DARK)
-        d.text((W-80,262),'@can_bly_official',font=font('Bold',30),fill=(143,165,154),anchor='ra')
+        d.text((W-80,262),'@mktlib_official',font=font('Bold',30),fill=(150,165,195),anchor='ra')
         a=ease(lt/0.15);dy=int(30*(1-a));pop=1+0.03*(1-ease(lt/0.2))
         # 가운데: 화면
         if 'screen' in b:
