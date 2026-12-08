@@ -6,6 +6,7 @@
 처음 한 번:  python3 naver_draft.py --login      ← 열린 창에서 캔블리님이 직접 네이버 로그인
 매일(자동):  python3 naver_draft.py                ← 오늘 날짜 글을 임시저장
 특정 날짜:   python3 naver_draft.py --date 2026-12-02 --watch   ← 화면을 보면서 실행(저장 전 확인)
+이미지 링크: blocks의 img에 "link"가 있으면 네이버 편집기에서 이미지를 눌러 링크를 건다. 못 걸면 링크 한 줄을 대신 넣고 logs에 버튼 목록을 남긴다
 
 설정: 같은 폴더의 config.json  {"blog_id": "네이버 블로그 아이디"}
 """
@@ -124,6 +125,74 @@ def add_image(page, fr, path):
     to_end(page, fr)
 
 
+def _has_link(comp):
+    try:
+        return comp.locator('a[href], [class*="image-link"], [class*="se-link"]').count() > 0
+    except Exception:
+        return False
+
+
+def dump_buttons(fr, tag):
+    """링크 버튼을 못 찾았을 때, 지금 화면의 버튼 목록을 로그에 남긴다(다음에 선택자를 고치기 위한 기록)"""
+    try:
+        info = fr.evaluate("""() => [...document.querySelectorAll('button')]
+          .filter(b => b.offsetParent !== null)
+          .map(b => (b.getAttribute('data-name')||'') + '|' + (b.className||'').toString().slice(0,80) + '|' + (b.innerText||b.title||'').trim().slice(0,12))
+          .slice(0, 80)""")
+        log('버튼 목록(' + tag + '):', ' ; '.join(info))
+    except Exception as e:
+        log('버튼 목록을 읽지 못함', repr(e))
+
+
+def set_image_link(page, fr, link):
+    """방금 넣은 이미지(맨 아래 이미지)를 눌러 선택하고, 이미지 링크 입력창에 주소를 넣는다.
+    성공하면 True. 못 하면 False (호출한 쪽이 본문에 링크 한 줄을 대신 넣는다)"""
+    comp = fr.locator('.se-component.se-image').last
+    try:
+        comp.scroll_into_view_if_needed(timeout=3000)
+        comp.locator('img').first.click(timeout=5000)
+        time.sleep(0.8)
+        btn_sels = [
+            '.se-image-toolbar button[data-name="link"]',
+            'button.se-image-link-toolbar-button',
+            'button.se-object-link-toolbar-button',
+            '.se-property-toolbar button[data-name="link"]',
+            '.se-property-toolbar button:has-text("링크")',
+            '.se-contextual-toolbar button:has-text("링크")',
+            '.se-image-toolbar button:has-text("링크")',
+        ]
+        clicked = False
+        for sel in btn_sels:
+            loc = fr.locator(sel)
+            if loc.count() and loc.first.is_visible():
+                loc.first.click()
+                clicked = True
+                break
+        if not clicked:
+            dump_buttons(fr, '이미지 선택 후')
+            return False
+        time.sleep(0.8)
+        box = fr.locator('.se-popup-link input[type="text"], .se-link-popup input[type="text"], '
+                         '.se-popup-layer input[type="text"], .se-popup input[type="text"], input.se-popup-input').first
+        box.fill(link, timeout=5000)
+        time.sleep(0.3)
+        ok = fr.locator('.se-popup-button-confirm, .se-popup-link button:has-text("확인"), '
+                        '.se-popup button:has-text("확인"), .se-popup-layer button:has-text("확인")').first
+        if ok.count():
+            ok.click()
+        else:
+            page.keyboard.press('Enter')
+        time.sleep(1.0)
+        if _has_link(comp):
+            return True
+        dump_buttons(fr, '링크 입력 후 확인 실패')
+        return False
+    except Exception as e:
+        log('이미지 링크 걸기 실패:', repr(e))
+        dump_buttons(fr, '예외')
+        return False
+
+
 def last_is_text_after(fr, comp):
     """comp(인용구) 뒤에 커서를 둘 본문 문단이 있는지"""
     return fr.evaluate("""(q) => {
@@ -202,6 +271,15 @@ def write_draft(date, watch=False):
                 paste_html(page, fr, b['html'])
             elif b['t'] == 'img':
                 add_image(page, fr, os.path.join(d, b['file']))
+                if b.get('link'):
+                    if set_image_link(page, fr, b['link']):
+                        log('이미지 링크 걸림:', b['file'], b['link'])
+                    else:
+                        # 이미지에 링크를 못 걸면 바로 아래에 링크 한 줄을 넣어 둔다(링크는 살린다)
+                        log('경고: 이미지 링크를 걸지 못해 링크 한 줄로 대신 넣음:', b['file'])
+                        to_end(page, fr)
+                        paste_html(page, fr, '<p>' + b['link'] + '</p>')
+                    to_end(page, fr)
             elif b['t'] == 'quote':
                 add_quote(page, fr, b['text'], b.get('cite', ''))
         if post.get('tags'):

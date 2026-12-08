@@ -9,6 +9,11 @@ python3 scripts/blog_images.py blog/2026-12-02
   case       : 제작 사례. site, tag, title, sub (PC + 휴대폰 목업)
   insight    : 인사이트 인용. eyebrow, title, desc, box
   cta        : 카카오톡 문의 카드 (QR 포함). title, desc
+  contact    : 글 맨 위 문의 배너(1080×330). 눌러서 카톡 상담으로 가는 이미지. title, sub
+  portfolio  : 포트폴리오 사이트 배너(1080×520). 눌러서 사이트로 가는 이미지. site, label
+이미지에 거는 링크는 blocks의 {"t":"img","file":...,"link":...} 에 적는다. 비워 두면 이 스크립트가
+contact·cta → 카톡 채널, portfolio → assets/sites/sites.json 의 사이트 주소로 채워 post.json에 저장한다.
+이미지 높이는 images[].height 로 바꿀 수 있다(기본 1080, contact 330, portfolio 520).
 글자 강조: [[파랑 글자]] 로 감싸면 포인트 파랑색. 줄바꿈은 \n
 """
 import base64, html, io, json, os, re, sys
@@ -131,19 +136,89 @@ def cta(d):
 </div></body>"""
 
 
-T = dict(cover=cover, checkpoint=checkpoint, case=case, insight=insight, cta=cta)
+def contact(d):
+    return BASE + f"""<body style="background:{NAVY};height:330px;padding:0 70px;display:flex;align-items:center;justify-content:space-between">
+<div>
+ {logo('#FFFFFF')}
+ <div style="font-size:50px;font-weight:800;line-height:1.3;color:#fff;margin-top:22px">{t(d.get('title', '홈페이지 문의는\n[[카카오톡]]으로 편하게'))}</div>
+ <div style="font-size:28px;color:#C9CED8;margin-top:12px">{t(d.get('sub', '지금 쓰는 주소만 보내 주세요'))}</div>
+</div>
+<div style="background:#FEE500;color:#191919;font-size:36px;font-weight:800;padding:34px 36px;border-radius:16px;text-align:center;line-height:1.35;flex:none">카카오톡<br>상담하기 ›</div>
+</body>"""
+
+
+def portfolio(d):
+    s = d['site']
+    return BASE + f"""<body style="background:{LIGHT};height:520px;padding:50px 70px;position:relative">
+{logo(NAVY)}
+<div style="position:absolute;left:70px;top:150px;width:520px;border-radius:12px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.18);background:#fff">
+ <div style="height:28px;background:#E4E6EA;display:flex;gap:8px;align-items:center;padding-left:14px"><i style="width:10px;height:10px;border-radius:50%;background:#C5C8CE"></i><i style="width:10px;height:10px;border-radius:50%;background:#C5C8CE"></i><i style="width:10px;height:10px;border-radius:50%;background:#C5C8CE"></i></div>
+ <img src="{site_img(s)}" style="display:block;width:520px;height:254px;object-fit:cover;object-position:top"></div>
+<div style="position:absolute;left:640px;top:140px;width:370px">
+ <div class="eb" style="font-size:22px">PORTFOLIO</div>
+ <div style="font-size:44px;font-weight:800;line-height:1.3;color:{NAVY};margin-top:12px">{t(d.get('title', '직접 만든 사이트\n[[눌러서 보기]]'))}</div>
+ <div style="background:{NAVY};color:#fff;font-size:30px;font-weight:800;padding:20px 28px;border-radius:12px;margin-top:26px;display:inline-block">{t(d.get('label', '사이트 열어보기 ›'))}</div>
+ <div style="font-size:22px;color:#4A5160;margin-top:16px;line-height:1.5">{t(d.get('note', '포트폴리오로 제작한 예시 사이트입니다'))}</div>
+</div>
+</body>"""
+
+
+T = dict(cover=cover, checkpoint=checkpoint, case=case, insight=insight, cta=cta, contact=contact, portfolio=portfolio)
+HEIGHT = dict(contact=330, portfolio=520)
+
+
+def site_url(key):
+    sites = json.load(open(os.path.join(R, 'assets/sites/sites.json'), encoding='utf-8'))
+    u = sites[key]['url']
+    return u if u.startswith('http') else 'https://' + u
+
+
+def fill_links(spec):
+    """contact·cta·portfolio 이미지 블록에 링크가 비어 있으면 채우고, 문의 배너가 글 맨 위에 없으면 넣는다. 바뀌면 True"""
+    changed = False
+    imgs = {im['file']: im for im in spec['images']}
+    if not any(im['template'] == 'contact' for im in spec['images']):
+        spec['images'].insert(0, {'file': '00_contact.png', 'template': 'contact'})
+        imgs['00_contact.png'] = spec['images'][0]
+        changed = True
+    first = spec['blocks'][0] if spec['blocks'] else {}
+    contact_file = next(im['file'] for im in spec['images'] if im['template'] == 'contact')
+    if not (first.get('t') == 'img' and first.get('file') == contact_file):
+        spec['blocks'] = [b for b in spec['blocks'] if not (b['t'] == 'img' and b['file'] == contact_file)]
+        spec['blocks'].insert(0, {'t': 'img', 'file': contact_file})
+        changed = True
+    for b in spec['blocks']:
+        if b['t'] != 'img' or b.get('link'):
+            continue
+        im = imgs.get(b['file'], {})
+        tpl = im.get('template')
+        if tpl in ('contact', 'cta'):
+            b['link'] = KAKAO
+        elif tpl == 'portfolio':
+            b['link'] = site_url(im['site'])
+        else:
+            continue
+        changed = True
+    return changed
 
 
 def main(folder):
-    spec = json.load(open(os.path.join(folder, 'post.json'), encoding='utf-8'))
+    path = os.path.join(folder, 'post.json')
+    spec = json.load(open(path, encoding='utf-8'))
+    if fill_links(spec):
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(spec, f, ensure_ascii=False, indent=1)
+            f.write('\n')
+        print('post.json: 링크·문의 배너를 채웠습니다')
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_page(viewport={'width': 1080, 'height': 1080}, device_scale_factor=1)
         for im in spec['images']:
+            h = im.get('height') or HEIGHT.get(im['template'], 1080)
             pg.set_content(T[im['template']](im), wait_until='networkidle')
             pg.wait_for_timeout(300)
             out = os.path.join(folder, im['file'])
-            pg.screenshot(path=out, type='png')
+            pg.screenshot(path=out, type='png', clip={'x': 0, 'y': 0, 'width': 1080, 'height': h})
             print('ok', out)
         b.close()
 
