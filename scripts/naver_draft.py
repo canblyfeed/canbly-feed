@@ -147,6 +147,9 @@ def dump_buttons(fr, tag):
 def set_image_link(page, fr, link):
     """방금 넣은 이미지(맨 아래 이미지)를 눌러 선택하고, 이미지 링크 입력창에 주소를 넣는다.
     성공하면 True. 못 하면 False (호출한 쪽이 본문에 링크 한 줄을 대신 넣는다)"""
+    # 링크 입력창을 못 찾으면 창이 열린 채 남아 다음 사진 업로드가 막힌다(2026-12-22).
+    # 선택자를 고치기 전까지는 창을 열지 않고 링크 한 줄로 넣는다.
+    return False
     comp = fr.locator('.se-component.se-image').last
     try:
         comp.scroll_into_view_if_needed(timeout=3000)
