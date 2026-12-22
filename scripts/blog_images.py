@@ -126,8 +126,8 @@ def cta(d):
     qsrc = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
     return BASE + f"""<body style="background:{NAVY};padding:90px 100px;text-align:center;display:flex;flex-direction:column;align-items:center">
 {logo('#FFFFFF')}
-<div class="eb" style="margin-top:60px">FREE CHECK</div>
-<div style="font-size:78px;font-weight:800;line-height:1.28;color:#fff;margin-top:22px">{t(d.get('title', '우리 가게 홈페이지\n[[무료로 진단]]해 드려요'))}</div>
+<div class="eb" style="margin-top:60px">CONTACT</div>
+<div style="font-size:78px;font-weight:800;line-height:1.28;color:#fff;margin-top:22px">{t(d.get('title', '우리 가게 홈페이지\n[[카카오톡]]으로 상담하세요'))}</div>
 <div style="font-size:36px;color:#C9CED8;line-height:1.6;margin-top:30px">{t(d.get('desc', '카카오톡 채널 마케팅 도서관으로\n주소만 보내주세요'))}</div>
 <div style="display:flex;gap:40px;align-items:center;margin-top:56px">
  <img src="{qsrc}" style="width:230px;height:230px;border-radius:12px">
