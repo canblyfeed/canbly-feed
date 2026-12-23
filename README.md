@@ -1,6 +1,6 @@
 # canbly-feed
 
-캔블리(@can_bly_official) 인스타그램 피드 자동 발행 저장소.
+마케팅 도서관(@mktlib_official) 인스타그램 피드 자동 발행 저장소.
 
 - 매주 일요일: Claude Code가 다음 주 7건(홈페이지 5 + 블로그 2)을 만들어 `posts/날짜/`에 올림
 - 매일 20:00(한국 시간): GitHub Actions가 그날 게시물을 인스타그램에 발행
