@@ -5,7 +5,8 @@
 
 ## 2026-12-06부터 운영 (완전 자동)
 - **피드 카드뉴스**: 월·수·금 12:00(KST) `posts/<날짜>_1` 하나를 자동 발행 (`.github/workflows/publish.yml`). 디자인은 `template/build.py`(네이비 #152541 + 파랑 #4F7DF3, 로고 `assets/brand/mktlib_symbol_*.png`), 렌더는 `python3 scripts/render.py posts/<폴더>`
-- **화면 릴스**: 월·수·금 20:00(KST) `reels/<날짜>` 하나를 자동 발행 (`reels.yml`). `.github/auto-publish.txt`가 있으면 허락 없이 올라간다. AI 진행자 영상(힉스필드)은 쓰지 않는다. 포트폴리오 실제 화면(`assets/sites`)과 글자만 쓰는 `screen`·`phone`·`chips` 장면으로 만든다 (clip·host.mp4 쓰지 않음)
+- **화면 릴스**: `reels/<날짜>` 폴더가 있는 날 20:00~23:30(KST)에 하나를 자동 발행 (`reels.yml`). 새 형식은 2026-12-28(월)부터 월·목. 그 전 날짜의 릴스는 발행되지 않는다(`scripts/publish_reel.py`의 `START`). `.github/auto-publish.txt`가 있으면 허락 없이 올라간다. AI 진행자 영상(힉스필드)은 쓰지 않는다. 포트폴리오 실제 화면(`assets/sites`)과 글자만 쓴다 (clip·host.mp4 쓰지 않음)
+- **인스타 토큰**: 60일이면 만료된다. 새 토큰을 `IG_ACCESS_TOKEN`에 넣으면 `.github/ig-token-issued.txt`의 날짜도 바꾼다. `ig-check.yml`이 매주 월요일 연결과 날짜를 점검하고(게시하지 않음), 50일이 지나면 실패로 알린다
 - 폴더 안에 `published.json`이 있으면 절대 수정하지 않는다
 - 화면 릴스 주의: `phone` 장면에서는 `x`·`title`을 한 줄로(2줄이면 휴대폰과 겹침), `chips`는 `phone` 없이 쓴다. 렌더 후 `check.jpg`를 직접 열어 확인한다
 - 포트폴리오 사이트는 모두 포트폴리오용 예시 사이트다. 릴스 캡션에 "* 화면의 사이트는 포트폴리오로 제작한 예시 사이트입니다."를 넣는다
