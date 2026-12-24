@@ -1,8 +1,8 @@
 """새 형식 릴스: reels/<날짜>/reel.json -> reel.mp4 + check.jpg (2026-12-28부터)
 usage: python3 scripts/reel_web.py reels/2026-12-28
 
-장면(type): card(명함) chat(말풍선) rows(목록) url(주소창) site(휴대폰 화면) cta(댓글 유도). 모양과 움직임은 template/reel/reel.html
-제목은 줄바꿈 \\n, 강조는 *글자*. 소리는 여기서 직접 만든 효과음과 배경음이라 저작권 걱정이 없다
+headline(제목)과 offer(가격)는 영상 내내 고정하고 화면만 바꾼다. 장면(type)은 site(업종별 PC·휴대폰 화면)와 offer(마지막 안내) 두 가지
+모양과 움직임은 template/reel/reel.html, 화면은 assets/sites/<사이트>/reel_pc.jpg·reel_m.jpg. 소리는 여기서 직접 만든 효과음과 배경음이라 저작권 걱정이 없다
 """
 import sys,os,json,subprocess,wave
 import numpy as np
@@ -25,15 +25,10 @@ def sound(beats,path):
         add(t+step/2,tone(chords[i//4%4][i%3]*2,.4,9),.05)
     t=0
     for n,b in enumerate(beats):
-        if n:add(t,noise(.09,45),.10)
-        if b['type']=='chat':
-            for m in b['msgs']:add(t+m['at'],tone(880 if m.get('me') else 1175,.16,26),.22)
-        if b['type']=='rows':
-            for i in range(len(b['rows'])):add(t+.15+i*.3,tone(520,.12,32),.2)
-        typed={'url':(b.get('url',''),.1,32),'cta':(b.get('type_text',''),.5,9),'card':(b.get('url',''),.15,45)}.get(b['type'])
-        if typed:
-            for i in range(0,len(typed[0]),2):add(t+typed[1]+i/typed[2],noise(.02,260),.16)
-        if b.get('ring'):add(t+.3,tone(1568,.3,14),.16)
+        if n:add(t,noise(.35,9),.09);add(t+.3,tone(196,.25,18),.16)  # 장면 넘김
+        if b.get('tap'):add(t+1.5,tone(1568,.12,40),.2)
+        if b['type']=='offer':
+            for i,f in enumerate((523.3,659.3,784)):add(t+.25+i*.09,tone(f,.9,5),.13)
         t+=b['dur']
     out=out[:int(SR*T)];f=int(SR*.5);out[-f:]*=np.linspace(1,0,f);out=np.tanh(out*1.3);out*=.7/np.abs(out).max()
     with wave.open(path,'wb') as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((out*32767).astype('<i2').tobytes())
@@ -43,7 +38,7 @@ def main(folder):
     sound(beats,wav)
     shot=subprocess.Popen(['node',os.path.join(R,'template/reel/shot.js'),js,str(FPS)],stdout=subprocess.PIPE)
     enc=subprocess.run(['ffmpeg','-loglevel','error','-y','-f','image2pipe','-c:v','mjpeg','-r',str(FPS),'-i','-','-i',wav,'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',
-        '-c:v','libx264','-crf','18','-preset','medium','-profile:v','high','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',tmp],stdin=shot.stdout)
+        '-c:v','libx264','-crf','15','-preset','medium','-tune','animation','-aq-mode','3','-profile:v','high','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',tmp],stdin=shot.stdout)
     shot.stdout.close()
     if shot.wait() or enc.returncode:sys.exit('렌더링 실패')
     os.replace(tmp,os.path.join(folder,'reel.mp4'));os.remove(wav)
