@@ -1,0 +1,59 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2);font-weight:45 920}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;font-family:P;background:#152541;word-break:keep-all;letter-spacing:-.03em}
+.s{position:absolute;inset:0;display:none;overflow:hidden}
+.dark{background:#101d36;color:#fff}.light{background:#eef1f6;color:#152541}.blue{background:#4F7DF3;color:#fff}
+h1{position:absolute;left:80px;top:270px;width:920px;font-weight:800;font-size:116px;line-height:1.16;white-space:pre-line}
+h1 b{color:#7ea2ff;font-weight:800}.light h1 b{color:#3464e0}.blue h1 b{color:#fff}
+.mid h1{top:640px;font-size:136px}
+.card{position:absolute;left:90px;top:860px;width:900px;height:520px;background:#fff;border-radius:18px;box-shadow:0 40px 80px #15254133;padding:60px;color:#152541}
+.card .n{font-size:58px;font-weight:800}.card .r{font-size:34px;color:#6b7690;margin-top:14px;font-weight:500}
+.card .l{position:absolute;left:60px;right:60px;display:flex;font-size:38px;font-weight:600;align-items:center;height:64px}
+.card .l span{width:190px;color:#8590a8;font-weight:500}
+.slot{flex:1;height:64px;border-radius:10px;display:flex;align-items:center;padding:0 18px;white-space:nowrap}
+.slot.empty{border:4px dashed #e5484d;background:#fff1f1}.slot.full{background:#e9efff;color:#2b57cf}
+.b{position:absolute;max-width:860px;padding:38px 48px;border-radius:46px;font-size:76px;font-weight:700;line-height:1.3;white-space:pre-line}
+.b.in{left:80px;background:#fff;color:#152541;border-top-left-radius:10px}.b.out{right:80px;background:#4F7DF3;color:#fff;border-top-right-radius:10px}
+.row{position:absolute;left:80px;right:80px;height:170px;border-radius:30px;background:#1c2e52;display:flex;align-items:center;justify-content:space-between;padding:0 50px;font-size:66px;font-weight:700}
+.row i{font-style:normal;font-weight:600;font-size:50px;color:#ff9b9e}
+.bar{position:absolute;left:60px;right:60px;top:1010px;height:170px;border-radius:85px;background:#fff;color:#152541;display:flex;align-items:center;padding:0 60px;font-size:68px;font-weight:700;white-space:nowrap}
+.cur{display:inline-block;width:6px;height:74px;background:#4F7DF3;margin-left:6px}
+.ph{position:absolute;left:112px;top:500px;width:856px;height:1160px;border-radius:64px;background:#060b16;padding:18px;box-shadow:0 50px 100px #0006}
+.ph .v{position:relative;width:820px;height:1124px;border-radius:48px;overflow:hidden;background:#fff}
+.ph .in{position:absolute;left:0;top:-81px;width:820px}.ph img{width:820px;display:block}
+.ring{position:absolute;border:10px solid #7ea2ff;border-radius:22px}
+.tag{position:absolute;right:112px;top:432px;color:#b9c6e4;font-size:32px;font-weight:600;letter-spacing:0}
+.site h1{top:270px;font-size:116px}
+.sub{position:absolute;left:80px;width:920px;font-size:58px;line-height:1.4;font-weight:600;white-space:pre-line}
+.cm{position:absolute;left:80px;right:80px;top:1130px;height:150px;border-radius:75px;background:#fff;color:#152541;display:flex;align-items:center;padding:0 54px;font-size:58px;font-weight:700}
+.id{position:absolute;left:80px;top:1370px;font-size:42px;font-weight:600;opacity:.85;letter-spacing:0}
+</style><body><script>
+const E=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)},esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const H=s=>'<h1>'+esc(s||'').replace(/\*(.+?)\*/g,'<b>$1</b>')+'</h1>';
+const pop=(e,p,dy=40)=>{e.style.opacity=E(p);e.style.transform=`translateY(${dy*(1-E(p))}px)`};
+let S=[],T=0;
+// 장면 종류: 만들기(html)와 시간별 움직임(run). t는 장면 안의 초, d는 장면 길이
+const K={
+ card:{cls:'light',html:b=>H(b.title)+`<div class="card"><div class="n">${esc(b.name)}</div><div class="r">${esc(b.role)}</div><div class="l" style="top:260px"><span>전화</span>010-****-****</div><div class="l" style="top:370px"><span>홈페이지</span><div class="slot ${b.url?'full':'empty'}"><em style="font-style:normal"></em><i class="cur"></i></div></div></div>`,
+  run(e,b,t,d){const c=e.querySelector('.card'),z=E(t/d);c.style.transform=`rotate(${-3+2*z}deg) scale(${1+.05*z})`;
+   e.querySelector('em').textContent=(b.url||'').slice(0,Math.floor(Math.max(0,t-.15)*45));e.querySelector('.cur').style.opacity=(t*2.5%1)<.6?1:0}},
+ chat:{cls:'dark',html:b=>b.msgs.map(m=>`<div class="b ${m.me?'out':'in'}" style="top:${m.y}px">${esc(m.text)}</div>`).join(''),
+  run(e,b,t){e.querySelectorAll('.b').forEach((x,i)=>pop(x,(t-b.msgs[i].at)/.18))}},
+ rows:{cls:'dark',html:b=>H(b.title)+b.rows.map((r,i)=>`<div class="row" style="top:${800+i*200}px">${esc(r[0])}<i>${esc(r[1])}</i></div>`).join(''),
+  run(e,b,t){e.querySelectorAll('.row').forEach((x,i)=>pop(x,(t-.15-i*.3)/.18))}},
+ url:{cls:'blue mid',html:b=>H(b.title)+`<div class="bar"><em style="font-style:normal"></em><i class="cur"></i></div>`,
+  run(e,b,t){e.querySelector('em').textContent=b.url.slice(0,Math.floor(Math.max(0,t-.1)*32))}},
+ // focus [x%, y%], zoom: 화면 안에서 그 지점으로 확대한다. ring [x,y,너비,높이]는 캡처(486px) 기준
+ site:{cls:'dark site',html:b=>{const q=820/486;return H(b.title)+`<div class="tag">예시 사이트</div><div class="ph"><div class="v"><div class="in"><img src="../../assets/sites/${b.img}">${b.ring?`<div class="ring" style="left:${b.ring[0]*q}px;top:${b.ring[1]*q}px;width:${b.ring[2]*q}px;height:${b.ring[3]*q}px"></div>`:''}</div></div></div>`},
+  run(e,b,t,d){const z=t/d,m=e.querySelector('.in'),p=E(t/.2),f=b.focus||[50,50];m.style.transformOrigin=f[0]+'% '+f[1]+'%';m.style.transform=`scale(${1+((b.zoom||1.06)-1)*(z*z*(3-2*z))})`;
+   e.querySelector('.ph').style.transform=`translateY(${90*(1-p)}px)`;
+   const r=e.querySelector('.ring');if(r){r.style.opacity=E((t-.3)/.12);r.style.transform=`scale(${1+.25*(1-E((t-.3)/.25))})`}}},
+ cta:{cls:'blue mid',html:b=>H(b.title)+`<div class="sub" style="top:985px">${esc(b.sub)}</div><div class="cm"><em style="font-style:normal"></em><i class="cur"></i></div><div class="id">@mktlib_official</div>`,
+  run(e,b,t){e.querySelector('em').textContent=b.type_text.slice(0,Math.floor(Math.max(0,t-.5)*9))}}};
+window.init=async beats=>{for(const b of beats){const e=document.createElement('div');e.className='s '+K[b.type].cls;e.innerHTML=K[b.type].html(b);document.body.append(e);S.push({b,e,at:T});T+=b.dur}
+ await document.fonts.load('800 100px P','가');await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));return T};
+window.seek=t=>{let k=S.findLastIndex(s=>t>=s.at-1e-6);S.forEach((s,i)=>s.e.style.display=i==k?'block':'none');const {b,e,at}=S[k],x=t-at;
+ K[b.type].run(e,b,x,b.dur);const h=e.querySelector('h1');if(h&&k)h.style.transform=`translateY(${36*(1-E(x/.16))}px)`};
+</script></body></html>
