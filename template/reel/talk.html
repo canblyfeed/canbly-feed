@@ -1,27 +1,4 @@
-<!doctype html><html lang="ko"><meta charset="utf-8">
-<style>
-@font-face{font-family:P;src:url(../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2);font-weight:45 920}
-*{box-sizing:border-box;margin:0}
-body{width:1080px;height:1920px;overflow:hidden;font-family:P;word-break:keep-all;letter-spacing:-.03em}
-.f,.f>*,.pg>*{position:absolute}.f{inset:0;overflow:hidden}
-/* 화면 글자는 한 번에 한 줄. 자세한 말은 나레이션이 한다 */
-.ln{left:0;width:1080px;top:264px;text-align:center;font-size:100px;line-height:1.2;font-weight:800;letter-spacing:-.045em;white-space:nowrap}
-.pg{width:780px;height:940px;border-radius:28px;overflow:hidden}
-.t{font-size:80px;font-weight:800;line-height:1.24;white-space:pre-line}
-.b{border-radius:16px;color:#fff;font-size:42px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.im{border-radius:20px;overflow:hidden}.im img{position:absolute;top:0;height:100%;object-fit:cover}
-.sl{border:6px dashed #17191d;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:76px;font-weight:800;color:#17191d}
-.ex{font-size:28px;font-weight:500;letter-spacing:-.01em}
-</style><body><div class="f" id="F"></div><script>
-const C=x=>Math.max(0,Math.min(1,x)),E=(x,p=4)=>1-Math.pow(1-C(x),p),M=x=>{x=C(x);return x*x*(3-2*x)},L=(a,b,p)=>a+(b-a)*p,P=(t,a,d)=>C((t-a)/d);
-const K='#17191d',Y='#ffd338',W='#ffffff',F=document.getElementById('F');let R,S,c;
-const line=(t,at,s,col=K)=>t<at?'':`<div class="ln" style="color:${col};opacity:${E(P(t,at,.25),2)};transform:translateY(${(1-E(P(t,at,.4)))*30}px)">${s}</div>`;
-const bg=(col,st='')=>`<div class="f" style="background:${col};${st}"></div>`;
-const box=(cls,[x,y,w,h],st,html)=>`<div class="${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}">${html}</div>`;
-const imgs=(s,w)=>s.photos.map((q,j,a)=>{const g=a.length>1?16:0,z=(w-g*(a.length-1))/a.length;return `<img src="../../${q}" style="left:${j*(z+g)}px;width:${z}px">`}).join('');
-const card=(html,st)=>`<div class="pg" style="left:150px;top:450px;${st}">${html}</div>`;
-const BOX={t:[60,70,660,200],b:[60,310,320,108],i:[60,480,660,400]};
-
+<!doctype html><html lang="ko"><meta charset="utf-8"><link rel="stylesheet" href="talk.css"><body><div class="f" id="F"></div><script src="talk.js"></script><script>
 // 1. 같은 내용인데 맡길 때마다 다른 화면이 나온다
 const LOOK=[
  s=>['#fff',box('t',[60,70,660,200],'color:#2b2f36;text-align:center',s.t)+box('b',[230,300,320,108],'background:#e4572e;border-radius:60px',s.b)+box('im',[60,470,660,410],'',imgs(s,660))],
@@ -59,10 +36,5 @@ const G=t=>{const at=[c.fill,c.swap1,c.swap2],i=Math.max(0,at.findLastIndex(a=>t
  if(!i){const p=M(P(t,c.fill,.9));return wire+line(t,c.only,'3. 정한 대로만')+(p?`<div class="f" style="background:${s.colors.accent};clip-path:inset(0 ${100*(1-p)}% 0 0)">${page(s)}${ex}${line(9,0,'3. 정한 대로만',W)}</div>`:'')}
  const u=t-at[i],pr=S[i-1],m=M(P(u,0,.6)),roll=k=>{const q=E(P(u,.08+k*.1,.55));return `transform:translateY(${(1-q)*70}px);opacity:${q};`};
  return bg(pr.colors.accent)+bg(s.colors.accent,`opacity:${m}`)+page(s,roll)+ex+line(i>1?9:t,i>1?0:at[1],'내용만 바꾸기',W)};
-// 5. 저장
-const Z=t=>{const p=E(P(t,c.end,.6)),g=E(P(t,c.save,.5)),k=1+.07*Math.sin(Math.PI*P(t,c.save,.45));
- return bg(Y)+line(t,c.end,t<c.save?'문장은 캡션에':'저장해 두세요')+`<svg style="left:350px;top:560px;transform:scale(${L(.8,1,p)*k});opacity:${p}" width="380" height="500" viewBox="0 0 38 50"><path d="M4 3h30v43L19 34 4 46z" fill="${K}" fill-opacity="${g}" stroke="${K}" stroke-width="3.4" stroke-linejoin="round"/></svg><div style="left:0;width:1080px;top:1180px;text-align:center;font-size:44px;font-weight:600;color:${K};opacity:${p}">@mktlib_official</div>`};
-window.init=async r=>{R=r;S=r.sites;c=r.cues;await Promise.all(S.flatMap(s=>s.photos).map(q=>{const i=new Image;i.src='../../'+q;(window.keep=window.keep||[]).push(i);return i.decode()}));
- for(const w of [500,600,700,800])await document.fonts.load(`${w} 90px P`,'가');await document.fonts.ready;return c.stop};
-window.seek=async t=>{F.innerHTML=t<c.study?A(t):t<c.how?B(t):t<c.only?D(t):t<c.end?G(t):Z(t);await Promise.all([...document.images].map(i=>i.decode()))};
+FILM=t=>t<c.study?A(t):t<c.how?B(t):t<c.only?D(t):G(t);
 </script></body></html>

@@ -1,7 +1,7 @@
 """나레이션이 이끄는 릴스(template/reel/talk.html): <폴더>/reel.json + voice.wav -> reel.mp4 + check.jpg
 usage: python3 scripts/talk.py <폴더>
 
-화면은 reel.json의 cues(나레이션에서 그 말이 나오는 초)에 맞춰 바뀐다. 목소리를 새로 만들면 cues도 다시 적는다.
+편마다 장면은 template/reel/talk*.html, 공통은 talk.js와 talk.css에 있다. 화면은 reel.json의 cues(나레이션에서 그 말이 나오는 초)에 맞춰 바뀐다. 목소리를 새로 만들면 cues도 다시 적는다.
 화면 글자는 한 번에 한 줄만 두고 설명은 목소리에 맡긴다. 배경음과 효과음은 여기서 만든 소리다.
 voice.wav는 scripts/narrate.py로 만든다. 일레븐랩스 무료 요금제로 만든 목소리는 상업용으로 쓸 수 없으니 발행할 영상에 쓰지 않는다
 """
@@ -30,12 +30,9 @@ def sound(reel,voice,path):
         if i%2==0:add(t,soft(),.16)
         add(t,pluck(ch[b][i%3]*2),.03,[-.4,.4][i%2],.5)
     # 효과음: 화면이 바뀌는 자리에만
-    for k in ('make','design','fill','swap1','swap2'):add(c[k],sweep(.5,1800),.16)
-    for k in ('study','how','only','end'):add(c[k]-.15,sweep(.45,900),.12)
-    for k,f in (('n1',440),('n2',493.88),('n3',659.26)):add(c[k]+.35,pluck(f,.9,4),.13,0,.5)
-    add(c['n3']+.5,pluck(880,1.2,3),.12,0,.6)
-    for i in range(3):add(c['color']+i*.28,pluck((523.25,659.26,783.99)[i]),.1,(-.3,0,.3)[i],.4)
-    for k,f in (('title',523.25),('button',659.26),('photo',783.99),('save',880)):add(c[k],pluck(f),.1,0,.4)
+    for k in reel['sfx']['sweep']:add(c[k],sweep(.5,1800),.16)
+    for k in reel['sfx']['turn']:add(c[k]-.15,sweep(.45,900),.12)
+    for k,late,f in reel['sfx']['ping']:add(c[k]+late,pluck(f,.9,4),.12,0,.5)
     t=x(1.3);ir=rng.normal(size=(len(t),2))*np.exp(-t*4.5)[:,None];m=2**int(np.ceil(np.log2(n+len(t))))
     out=dry+np.fft.irfft(np.fft.rfft(wet,m,0)*np.fft.rfft(ir,m,0),m,0)[:n]*.035
     raw=subprocess.run(['ffmpeg','-loglevel','error','-i',voice,'-af','highpass=f=70,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120,loudnorm=I=-16:TP=-2:LRA=9','-ar',str(SR),'-ac','1','-f','f32le','-'],capture_output=True,check=True).stdout
@@ -56,7 +53,7 @@ def main(d):
     open(f'{d}/seg.tmp.txt','w').write(''.join(f"file 'seg{i}.tmp.mp4'\n" for i in range(N)))
     subprocess.run(['ffmpeg','-loglevel','error','-y','-f','concat','-i',f'{d}/seg.tmp.txt','-i',wav,'-af','loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000','-c:v','copy','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',f'{d}/reel.mp4'],check=True)
     for f in ['sound.tmp.wav','seg.tmp.txt']+[f'seg{i}.tmp.mp4' for i in range(N)]:os.remove(f'{d}/{f}')
-    c=reel['cues'];ends=[c[k]-.15 for k in ('vary','study','way2','way3','how','first','slots','only','swap1','swap2','save','stop')];sel='+'.join(f"eq(n,{int(e*FPS)})" for e in ends)
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-i',f'{d}/reel.mp4','-vf',f"select='{sel}',scale=300:-1,tile=6x2",'-frames:v','1',f'{d}/check.jpg'],check=True)
+    c=reel['cues'];ends=[c[k]-.15 for k in reel['check']];sel='+'.join(f"eq(n,{int(e*FPS)})" for e in ends)
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-i',f'{d}/reel.mp4','-vf',f"select='{sel}',scale=300:-1,tile=6x{-(-len(ends)//6)}",'-frames:v','1',f'{d}/check.jpg'],check=True)
     print(f'{d}/reel.mp4: {T:.1f}초')
 if __name__=='__main__':main(os.path.abspath(sys.argv[1]))
