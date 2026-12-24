@@ -32,6 +32,24 @@ def log(*a):
         f.write(line + '\n')
 
 
+class SaveUnconfirmed(RuntimeError):
+    """[저장]은 눌렀지만 목록에서 확인하지 못함. 처음부터 다시 하면 글이 겹칠 수 있어 재시도하지 않는다"""
+
+
+def download_retry(date):
+    """맥이 막 깨어나 인터넷이 아직 안 될 때를 대비해 1분 간격으로 다시 받는다"""
+    for n in range(1, 11):
+        try:
+            return download(date)
+        except urllib.error.HTTPError:
+            raise                       # 404 = 오늘 글이 없음
+        except (urllib.error.URLError, OSError) as e:
+            if n == 10:
+                raise
+            log(f'인터넷 연결 안 됨({n}번째), 1분 뒤 다시 시도:', repr(e))
+            time.sleep(60)
+
+
 def download(date):
     """오늘 글과 이미지를 내려받는다"""
     d = os.path.join(WORK, date)
@@ -141,7 +159,7 @@ def save_draft(fr, title):
             return
         log(f'임시저장 목록에 제목이 없음({n}번째). 목록:', repr((text or '')[:200]))
     dump_buttons(fr, '저장 확인 실패')
-    raise RuntimeError('[저장]을 눌렀지만 임시저장 목록에서 글을 찾지 못했습니다. '
+    raise SaveUnconfirmed('[저장]을 눌렀지만 임시저장 목록에서 글을 찾지 못했습니다. '
                        '글쓰기 화면에서 "이어서 작성"을 누르면 글이 남아 있을 수 있습니다')
 
 
@@ -185,9 +203,21 @@ def to_end(page, fr):
 def add_image(page, fr, path):
     before = fr.locator('.se-component.se-image').count()
     btn = fr.locator('button.se-image-toolbar-button, button[data-name="image"]').first
-    with page.expect_file_chooser(timeout=15000) as fc:
-        btn.click()
-    fc.value.set_files(path)
+    # [사진]을 눌러도 파일 창이 안 열릴 때가 있다(2026-12-22, 12-23). 잠시 뒤 다시 누른다
+    for n in range(1, 5):
+        try:
+            with page.expect_file_chooser(timeout=8000) as fc:
+                btn.click(timeout=8000)
+            fc.value.set_files(path)
+            break
+        except PWTimeout:
+            log(f'사진 창이 열리지 않음({n}번째):', os.path.basename(path))
+            page.screenshot(path=os.path.join(LOGS, f'image_button_fail_{n}.png'))
+            if n == 4:
+                raise
+            close_popups(fr)
+            to_end(page, fr)
+            time.sleep(3)
     for _ in range(60):  # 업로드 끝날 때까지
         if fr.locator('.se-component.se-image').count() > before:
             break
@@ -328,7 +358,7 @@ def write_draft(date, watch=False):
     if os.path.exists(done) and not watch:
         log(date, '이미 임시저장한 글입니다. 건너뜁니다')
         return
-    post, d = download(date)
+    post, d = download_retry(date)
     log(date, '글 받음:', post['title'])
     with sync_playwright() as p:
         ctx = open_browser(p)
@@ -353,7 +383,14 @@ def write_draft(date, watch=False):
                         # 이미지에 링크를 못 걸면 바로 아래에 링크 한 줄을 넣어 둔다(링크는 살린다)
                         log('경고: 이미지 링크를 걸지 못해 링크 한 줄로 대신 넣음:', b['file'])
                         to_end(page, fr)
+                        cards = fr.locator('.se-component.se-oglink').count()
                         paste_html(page, fr, '<p>' + b['link'] + '</p>')
+                        # 네이버가 링크 카드를 뒤늦게 끼워 넣으므로 끝난 뒤 다음으로 넘어간다
+                        for _ in range(20):
+                            if fr.locator('.se-component.se-oglink').count() > cards:
+                                break
+                            time.sleep(0.5)
+                        time.sleep(1.0)
                     to_end(page, fr)
             elif b['t'] == 'quote':
                 add_quote(page, fr, b['text'], b.get('cite', ''))
@@ -395,7 +432,16 @@ if __name__ == '__main__':
         login()
     else:
         try:
-            write_draft(a.date, a.watch)
+            try:
+                write_draft(a.date, a.watch)
+            except (urllib.error.URLError, SaveUnconfirmed):
+                raise
+            except Exception as e:
+                if a.watch:
+                    raise
+                log(a.date, '중간에 멈춤, 처음부터 한 번 더:', repr(e))
+                time.sleep(10)
+                write_draft(a.date, a.watch)
         except urllib.error.HTTPError as e:
             log(a.date, '오늘 글이 아직 없습니다', e)
             notify('오늘 글이 아직 없어 저장하지 못했습니다')
