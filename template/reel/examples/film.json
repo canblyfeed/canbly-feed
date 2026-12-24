@@ -1,0 +1,93 @@
+{
+ "id": "2026-12-28",
+ "template": "film",
+ "headline": "",
+ "scores": [
+  [
+   "그냥\n맡기면",
+   3.54
+  ],
+  [
+   "전문가\n처럼",
+   3.69
+  ],
+  [
+   "틀을\n먼저",
+   4.13
+  ]
+ ],
+ "source_label": "5점 만점 평균, PLOS One 2026년 11월",
+ "sites": [
+  {
+   "t": "사진 두 장이면\n청소 견적이 나옵니다",
+   "d": "욕실과 주방 사진을 보내 주세요.\n금액과 시간을 먼저 알려 드립니다.",
+   "b": "사진 보내기",
+   "photos": [
+    "assets/sites/clean/photo_ba1.jpg",
+    "assets/sites/clean/photo_ba2.jpg"
+   ],
+   "colors": {
+    "bg": "#F1F6F4",
+    "ink": "#16332F",
+    "accent": "#0B7A68"
+   }
+  },
+  {
+   "t": "이번 달 세금 신고\n날짜부터 챙깁니다",
+   "d": "사업자 유형을 알려 주시면\n준비할 서류를 먼저 보내 드립니다.",
+   "b": "상담 예약",
+   "photos": [
+    "assets/sites/tax/photo_room.jpg"
+   ],
+   "colors": {
+    "bg": "#F5F6F8",
+    "ink": "#1B2436",
+    "accent": "#2B4A7F"
+   }
+  },
+  {
+   "t": "수영장이 딸린\n방만 모았습니다",
+   "d": "날짜와 인원을 고르면\n남은 방을 바로 볼 수 있습니다.",
+   "b": "빈 방 보기",
+   "photos": [
+    "assets/sites/villa/photo_pool.jpg"
+   ],
+   "colors": {
+    "bg": "#F2F7FA",
+    "ink": "#0E2F3F",
+    "accent": "#0F6E8C"
+   }
+  }
+ ],
+ "prompts": [
+  "색 3개, 글꼴 1개, 크기 4단계를\n정해 주세요. 코드는 나중에요",
+  "제목 24자, 설명 50자, 버튼 10자\n안으로 문구만 채워 주세요",
+  "정한 색과 문구만 써서 만들고\n새로 추가하지 마세요"
+ ],
+ "beats": [
+  {
+   "show": "open",
+   "dur": 2.5
+  },
+  {
+   "show": "score",
+   "dur": 3.5
+  },
+  {
+   "show": "values",
+   "dur": 2.5
+  },
+  {
+   "show": "slots",
+   "dur": 2.5
+  },
+  {
+   "show": "make",
+   "dur": 3.5
+  },
+  {
+   "show": "prompts",
+   "dur": 5
+  }
+ ]
+}

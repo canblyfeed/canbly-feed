@@ -1,0 +1,79 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2);font-weight:45 920}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;font-family:P;word-break:keep-all;letter-spacing:-.03em}
+.f,.f>*{position:absolute}.f{inset:0;overflow:hidden}
+.ln{left:0;width:1080px;top:262px;text-align:center;font-size:84px;line-height:1.2;font-weight:700;letter-spacing:-.04em;white-space:nowrap}
+.sm{left:0;width:1080px;top:376px;text-align:center;font-size:32px;font-weight:500;letter-spacing:-.01em}
+/* 홈페이지: 틀 하나와 조각 넷. 모든 장면이 같은 조각을 쓴다 */
+#pg{left:90px;top:380px;width:900px;height:1050px;border-radius:26px}
+.pc{transform-origin:50% 50%;will-change:transform}
+.t{font-size:88px;font-weight:800;line-height:1.22;white-space:pre-line}.d{font-size:38px;font-weight:500;line-height:1.45;white-space:pre-line;letter-spacing:-.02em}
+.b{border-radius:14px;color:#fff;font-size:40px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.im{border-radius:18px;overflow:hidden}.im img{position:absolute;top:0;height:100%;object-fit:cover}
+.sl{border:5px dashed #17191d;border-radius:16px}.tg{height:56px;padding:0 18px;border-radius:12px;background:#17191d;color:#fff;font-size:31px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.col{bottom:480px;width:236px;border-radius:18px 18px 0 0;overflow:hidden}
+.nm{width:236px;text-align:center;font-size:88px;font-weight:800;font-variant-numeric:tabular-nums}.cl{width:236px;text-align:center;font-size:38px;font-weight:700;line-height:1.25;white-space:pre-line}
+.cm{left:90px;width:830px;border:6px solid #17191d;border-radius:22px;font-size:49px;font-weight:700;line-height:1.36;white-space:pre-line;display:flex;align-items:center;padding-left:44px;background:#fff}
+</style><body><div class="f" id="F"></div><script>
+const C=x=>Math.max(0,Math.min(1,x)),E=(x,p=4)=>1-Math.pow(1-C(x),p),M=x=>{x=C(x);return x*x*(3-2*x)},L=(a,b,p)=>a+(b-a)*p,P=(t,a,d)=>C((t-a)/d);
+const K='#17191d',Y='#ffd338',W='#ffffff',F=document.getElementById('F');let R,SITE;
+const mix=(a,b,p)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),x=h(a),y=h(b);return `rgb(${x.map((v,i)=>Math.round(L(v,y[i],p))).join()})`};
+// 한 줄 자막. 도착 자리 가까이에서 0.13초 만에 자리 잡고, 읽는 동안은 움직이지 않는다
+const line=(t,rows,color)=>{const i=rows.findLastIndex(r=>t>=r[0]);if(i<0)return '';const p=i||rows[0][2]?E((t-rows[i][0])/.16,3):1;return `<div class="ln" style="color:${color};transform:translateY(${(1-p)*22}px)">${rows[i][1]}</div>`};
+const BOX={t:[56,60,788,222],d:[56,306,788,114],b:[56,446,300,94],i:[56,584,788,410]};
+const inner=(k,s)=>k=='i'?s.photos.map((q,j,a)=>`<img src="../../${q}" style="left:${j*(788/a.length+(a.length>1?7:0))}px;width:${788/a.length-(a.length>1?7:0)}px;${a.length>1?'border-radius:18px':''}">`).join(''):s[k];
+// 조각 하나: 틀 안의 자리 + (흩어진 정도)
+const piece=(k,s,o={})=>{const [x,y,w,h]=BOX[k],c=s.colors;return `<div class="pc ${{t:'t',d:'d',b:'b',i:'im'}[k]}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;color:${k=='b'?(o.bc||'#fff'):(o.c||c.ink)};${k=='b'?`background:${o.bg||c.accent};`:''}opacity:${o.a??1};${o.clip?`clip-path:${o.clip};`:''}transform:translate(${o.x||0}px,${o.y||0}px) rotate(${o.r||0}deg) scale(${o.s||1})">${o.html??inner(k,s)}</div>`};
+const page=(body,st='')=>`<div class="f" id="pg" style="left:90px;top:380px;right:auto;bottom:auto;${st}">${body}</div>`;
+
+// 1. 흩어진 조각에 틀이 내려앉는다
+const S0=t=>{const s=SITE[0],q=E(P(t,1,.34),4),fr=E(P(t,.88,.2),5),loose={t:[-150,250,-13,1.16],d:[190,-190,9,1.12],b:[470,120,-17,1.5],i:[130,-60,11,.92]};
+ const w=k=>{const [x,y,r,z]=loose[k],d=t*(1-q),n={t:1,d:-1,b:1.4,i:-.8}[k];return {x:(x+d*26*n)*(1-q),y:(y-d*34*n)*(1-q),r:(r+d*5*n)*(1-q),s:L(z,1,q),bg:mix('#7a4de8',s.colors.accent,q),c:mix(k=='t'?'#d23a6b':'#7a5a12',s.colors.ink,q)}};
+ const out=E(P(t,2.34,.2),2);
+ return `<div class="f" style="background:${Y}">${page(['i','d','t','b'].map(k=>piece(k,s,w(k))).join(''),`overflow:visible;background:${t<1?'transparent':`rgba(255,255,255,${q})`};`)}
+ <div style="left:90px;top:380px;width:900px;height:1050px;border:${t<.88?0:14}px solid ${K};border-radius:26px;opacity:${t<.88?0:1};transform:scale(${L(1.7,1,fr)*(1+out*1.6)})"></div>${line(t,[[0,'AI에게 홈페이지를 맡길 때'],[1,'틀부터 정해 주세요']],K)}</div>`};
+
+// 2. 연구 점수. 막대 높이는 0점부터 재서 1000px이 5점
+const H=v=>v/5*1000;
+const S1=t=>{const v=R.scores,at=[.04,1,2],up=at.map((a,i)=>E(P(t,a,i==2?.34:.4),4)),eat=M(P(t,3.12,.38)),x=[104,376,648];
+ const cols=v.map((q,i)=>{if(t<at[i])return '';const h=H(q[1])*up[i],b=i==2,e=b?eat:0,l=L(x[i],-20,e),w=L(236,1120,e),hh=L(h,1500,e);
+  return `<div class="col" style="left:${l}px;width:${w}px;height:${hh}px;bottom:${L(480,-20,e)}px;border-radius:${L(18,0,e)}px ${L(18,0,e)}px 0 0;background:${b?K:'#d5d9dd'};${e>0?`height:${L(h,1960,e)}px`:''}"></div><div class="nm" style="left:${x[i]}px;top:${1440-h-(b?-26:112)}px;color:${b?Y:K};opacity:${1-e*3}">${(q[1]*Math.min(1,up[i]+.002)).toFixed(2)}</div><div class="cl" style="left:${x[i]}px;top:1318px;color:${b?W:K};opacity:${1-e*3}">${q[0]}</div>`}).join('');
+ const base=t>.9&&eat==0?`<div style="left:104px;top:${1440-H(v[0][1])-3}px;width:${L(236,780,E(P(t,.9,.35)))}px;height:0;border-top:6px dotted ${K};opacity:.55"></div>`:'';
+ return `<div class="f" style="background:${W}">${line(t,[[0,'65명이 점수를 매겼습니다',1],[1,'‘전문가처럼’ 해도 +0.15'],[2,'틀을 먼저 정하면 +0.59']],K)}<div class="sm" style="color:#5d636c">${R.source_label}</div>${base}${cols}</div>`};
+
+// 3. 색 세 개, 글자 크기 네 단계
+const S2=t=>{const c=SITE[0].colors,cs=[c.bg,c.accent,c.ink],n=['배경','강조','글자'];
+ if(t<1.25){const b=cs.map((q,i)=>{const p=E(P(t,[0,.12,.24][i],.3),4),top=[0,960,1330][i],h=[960,370,590][i];return `<div style="left:0;top:${top}px;width:1080px;height:${h+2}px;background:${q};transform:translateX(${(i%2?1:-1)*1080*(1-p)}px)"></div><div style="left:90px;top:${[812,1104,1346][i]}px;font-size:64px;font-weight:700;color:${i?'#fff':c.ink};transform:translateX(${(i%2?1:-1)*1080*(1-p)}px)">${n[i]}&ensp;<span style="font-weight:500;letter-spacing:0">${q}</span></div>`}).join('');
+  const g=E(P(t,.3,.2),3);return `<div class="f" style="background:${K}">${b}<div style="left:0;width:1080px;top:392px;text-align:center;font-size:310px;line-height:1.1;font-weight:800;color:${c.ink};transform:scale(${L(.9,1,g)});opacity:${t<.3?0:1}">3</div>${t>.12?line(t,[[.12,'색은 세 개만',1]],c.ink):''}</div>`}
+ const u=t-1.25,z=[340,216,138,92],px=[42,28,18,15],x=[84,430,664,820];
+ return `<div class="f" style="background:${c.bg}">${line(u,[[0,'글자 크기는 네 단계만',1]],c.ink)}${z.map((q,i)=>{const p=E(P(u,.04+i*.13,.26),4);return u<.04+i*.13?'':`<div style="left:${x[i]}px;top:${1000-q*.905}px;font-size:${q}px;line-height:1;font-weight:${i<2?800:600};color:${c.ink};transform:translateY(${(1-p)*90}px);clip-path:inset(-20% -20% ${(1-p)*60}% -20%)">가</div><div style="left:${x[i]+8}px;top:1058px;font-size:36px;font-weight:600;letter-spacing:0;color:${c.accent};opacity:${p}">${px[i]}px</div>`}).join('')}<div style="left:90px;top:1020px;width:${900*E(P(u,.02,.4))}px;height:5px;background:${c.ink}"></div></div>`};
+
+// 4. 칸을 그리고 글자 수 안에서 채운다. 제목 칸에서 시작해 화면 전체로 물러난다
+const LIM={t:['제목',24],d:['설명',50],b:['버튼',10]},len=s=>[...s.replace(/\n/g,' ')].length;
+const S3=t=>{const s=SITE[0],ks=['t','d','b','i'],cam=M(P(t,.62,.45)),z=L(1.16,1,cam),c=s.colors;
+ const el=ks.map((k,i)=>{const [x,y,w,h]=BOX[k],a=[0,.62,1.02,1.3][i],p=E(P(t,a,.22),4);if(t<a)return '';let txt='',tag='사진 2장';
+  if(k!='i'){const ch=[...s[k]],n=Math.floor(Math.max(0,t-a-.16)*(k=='d'?62:44));txt=ch.slice(0,n).join('');tag=`${LIM[k][0]} ${len(txt)}/${LIM[k][1]}자`}
+  const tx=k=='b'?w+22:k=='i'?24:w-218,ty=k=='b'?19:k=='i'?24:k=='t'?18:29;
+  return `<div class="sl" style="left:${x-18}px;top:${y}px;width:${w+(k=='b'?0:36)+(k=='b'?18:0)}px;height:${h}px;clip-path:inset(0 ${100*(1-p)}% 0 0)"></div>${txt?piece(k,s,{html:txt,bg:'transparent',bc:c.ink}):''}<div class="tg" style="left:${x+tx}px;top:${y+ty}px;transform:scale(${L(.7,1,p)})">${tag}</div>`}).join('');
+ return `<div class="f" style="background:${W}">${page(el,`overflow:visible;transform-origin:0 0;transform:scale(${z});border-radius:0`)}<div style="left:0;top:0;width:1080px;height:372px;background:${W}"></div>${line(t,[[0,'칸마다 글자 수를 정하고',1]],K)}</div>`};
+
+// 5. 정한 것만으로 완성. 같은 틀에서 내용만 두 번 바꾼다
+const S4=t=>{const cut=[0,1.5,2.5],i=cut.findLastIndex(a=>t>=a),u=t-cut[i],s=SITE[i],pr=SITE[i-1],c=s.colors,p=i?E(P(u,0,.3),4):E(P(u,.05,.42),3);
+ const full=(q,o)=>page(['i','d','t','b'].map(k=>piece(k,q,o?o(k):{})).join(''),`background:${q.colors.bg};overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.18)`);
+ const ln=q=>line(t,[[0,'정한 것만으로 만듭니다',1],[1.5,'틀은 두고 내용만 바꿉니다']],q);let body;
+ if(i==0){const wire=page(['d','t'].map(k=>piece(k,s)).join('')+piece('b',s,{bg:'transparent',bc:c.ink})+Object.values(BOX).map(([x,y,w,h],j)=>`<div class="sl" style="left:${x-18}px;top:${y}px;width:${j==2?w+18:w+36}px;height:${h}px"></div>`).join(''),'overflow:visible');
+  body=`<div class="f" style="background:${W}">${wire}${ln(K)}</div><div class="f" style="background:${c.accent};clip-path:polygon(0 0,${p*160-30}% 0,${p*160-60}% 100%,0 100%)">${full(s)}${ln(W)}</div>`}
+ else{const roll=k=>{const d={t:0,d:.04,b:.08,i:.12}[k],q=E(P(u,d,.26),4);return {y:(1-q)*(k=='i'?430:150),clip:`inset(${k=='i'?0:-10}% -10% ${(1-q)*100}% -10%)`}};
+  body=`<div class="f" style="background:${pr.colors.accent}"></div><div class="f" style="background:${c.accent};clip-path:inset(0 0 0 ${100*(1-p)}%)"></div>${full(s,roll)}`}
+ return `<div class="f">${body}${i?ln(W):''}<div style="left:760px;top:1386px;width:206px;text-align:right;font-size:28px;font-weight:500;letter-spacing:-.01em;color:${i==0&&p<.8?'transparent':c.ink}">예시 화면</div></div>`};
+
+// 6. 시킬 문장 세 개. 마지막 2초는 멈춰 있는다
+const S5=t=>{const g=E(P(t,0,.28),4),b=[[430,300],[760,300],[1090,300]];
+ return `<div class="f" style="background:${Y}">${R.prompts.map((q,i)=>{const p=E(P(t,.02+i*.07,.32),4),n=P(t,.22+i*.3,.01);return `<div class="cm" style="top:${L(380,b[i][0],p)}px;height:${L(1050,b[i][1],p)}px;width:${L(900,830,p)}px;z-index:${3-i}"><span style="opacity:${n};transform:translateY(${(1-E(P(t,.22+i*.3,.18),3))*20}px)">${q}</span></div>`}).join('')}${line(t,[[0,'AI에게 이렇게 시키세요',1],[2,'저장해 두고 그대로 써 보세요']],K)}</div>`};
+const SC={open:S0,score:S1,values:S2,slots:S3,make:S4,prompts:S5};let AT=[],T=0;
+window.init=async r=>{R=r;SITE=r.sites;for(const b of r.beats){AT.push(T);T+=b.dur}await Promise.all(SITE.flatMap(s=>s.photos).map(q=>{const i=new Image;i.src='../../'+q;(window.keep=window.keep||[]).push(i);return i.decode()}));
+ for(const w of [500,600,700,800])await document.fonts.load(`${w} 90px P`,'가');await document.fonts.ready;return T};
+window.seek=async t=>{const k=AT.findLastIndex(a=>t>=a-1e-6);F.innerHTML=SC[R.beats[k].show](t-AT[k]);await Promise.all([...document.images].map(i=>i.decode()))};
+</script></body></html>
