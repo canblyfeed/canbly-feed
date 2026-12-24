@@ -10,7 +10,7 @@
 
 설정: 같은 폴더의 config.json  {"blog_id": "네이버 블로그 아이디"}
 """
-import argparse, datetime, json, os, sys, time, urllib.error, urllib.request
+import argparse, datetime, json, os, subprocess, sys, time, urllib.error, urllib.request
 
 from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 
@@ -19,6 +19,8 @@ PROFILE = os.path.join(HOME, 'naver-profile')     # 로그인 상태가 저장�
 WORK = os.path.join(HOME, 'blog')
 LOGS = os.path.join(HOME, 'logs')
 RAW = 'https://raw.githubusercontent.com/canblyfeed/canbly-feed/main/blog/{date}/{name}'
+SAVE_BTN = 'button[data-click-area="tpb.save"], button[class*="save_btn"]'
+DRAFT_COUNT = 'button[data-click-area="tpb*s.count"], button[class*="save_count_btn"]'
 KST = datetime.timezone(datetime.timedelta(hours=9))
 
 
@@ -77,6 +79,77 @@ def close_popups(fr):
                 time.sleep(0.5)
         except Exception:
             pass
+
+
+def wait_popups(fr, seconds=8):
+    """'작성 중인 글이 있습니다' 창은 편집기보다 늦게 뜰 때가 있어 잠시 지켜보며 닫는다([취소] = 새 글로 시작)"""
+    end = time.time() + seconds
+    while time.time() < end:
+        close_popups(fr)
+        time.sleep(0.5)
+
+
+def norm(s):
+    return ''.join(s.split())
+
+
+def draft_titles_text(fr):
+    """임시저장 목록을 열어 그 안의 글자를 읽고 닫는다. 목록을 못 열면 None"""
+    btn = fr.locator(DRAFT_COUNT).first
+    # 편집기 밖에서 새로 보이게 된 글자만 목록으로 본다(편집 중인 제목을 목록으로 착각하지 않게)
+    snap = """() => [...document.querySelectorAll('li, [role="listitem"], [class*="layer_popup"]')]
+      .filter(e => e.offsetParent !== null && !e.closest('.se-content, .se-documentTitle, .se-component'))
+      .map(e => e.innerText || '')"""
+    try:
+        before = set(fr.evaluate(snap))
+        btn.click(timeout=5000)
+    except Exception as e:
+        log('임시저장 목록을 열지 못함', repr(e))
+        return None
+    found = None
+    for _ in range(10):
+        time.sleep(0.5)
+        new = [t for t in fr.evaluate(snap) if t not in before]
+        if new:
+            found = '\n'.join(new)
+            time.sleep(0.5)     # 목록이 다 그려진 뒤 한 번 더 읽는다
+            found += '\n' + '\n'.join(t for t in fr.evaluate(snap) if t not in before)
+            break
+    try:
+        close = fr.locator('button[data-click-area="tpb*s.close"]').first
+        if close.count() and close.is_visible():
+            close.click(timeout=3000)
+        else:
+            btn.click(timeout=3000)
+    except Exception:
+        pass
+    return found
+
+
+def save_draft(fr, title):
+    """[저장]을 누르고, 임시저장 목록에 이 제목이 실제로 있는지 확인한다. 없으면 다시 누른다(최대 3번)"""
+    for n in range(1, 4):
+        close_popups(fr)
+        save = fr.locator(SAVE_BTN).first
+        if not save.count():
+            save = fr.get_by_role('button', name='저장', exact=True).first
+        save.click(timeout=10000)
+        time.sleep(4)
+        text = draft_titles_text(fr)
+        if text and norm(title) in norm(text):
+            log(f'임시저장 목록에서 제목 확인({n}번째)')
+            return
+        log(f'임시저장 목록에 제목이 없음({n}번째). 목록:', repr((text or '')[:200]))
+    dump_buttons(fr, '저장 확인 실패')
+    raise RuntimeError('[저장]을 눌렀지만 임시저장 목록에서 글을 찾지 못했습니다. '
+                       '글쓰기 화면에서 "이어서 작성"을 누르면 글이 남아 있을 수 있습니다')
+
+
+def notify(msg):
+    """맥 화면 알림 (실패를 모르고 지나가지 않게)"""
+    if sys.platform == 'darwin':
+        subprocess.run(['osascript', '-e', f'display notification {json.dumps(msg, ensure_ascii=False)} '
+                        'with title "네이버 블로그 임시저장"'], check=False)
 
 
 def paste_html(page, fr, html):
@@ -262,8 +335,7 @@ def write_draft(date, watch=False):
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         page.goto(f"https://blog.naver.com/{cfg['blog_id']}?Redirect=Write&", wait_until='domcontentloaded')
         fr = editor_frame(page)
-        time.sleep(2)
-        close_popups(fr)
+        wait_popups(fr)
         # 제목
         fr.locator('.se-documentTitle .se-text-paragraph').first.click()
         page.keyboard.type(post['title'], delay=20)
@@ -293,12 +365,10 @@ def write_draft(date, watch=False):
         if watch:
             input('화면을 확인하고, 임시저장하려면 Enter (그만두려면 창을 닫으세요) ')
         # [저장] = 임시저장. [발행]은 누르지 않는다
-        save = fr.get_by_role('button', name='저장', exact=True)
-        if not save.count():
-            save = page.get_by_role('button', name='저장', exact=True)
-        save.first.click()
-        time.sleep(3)
-        page.screenshot(path=os.path.join(LOGS, f'{date}_saved.png'))
+        try:
+            save_draft(fr, post['title'])
+        finally:
+            page.screenshot(path=os.path.join(LOGS, f'{date}_saved.png'))
         os.makedirs(os.path.dirname(done), exist_ok=True)
         open(done, 'w').write(datetime.datetime.now(KST).isoformat())
         log(date, '임시저장 완료')
@@ -328,6 +398,8 @@ if __name__ == '__main__':
             write_draft(a.date, a.watch)
         except urllib.error.HTTPError as e:
             log(a.date, '오늘 글이 아직 없습니다', e)
+            notify('오늘 글이 아직 없어 저장하지 못했습니다')
         except Exception as e:
             log(a.date, '실패:', repr(e))
+            notify('임시저장에 실패했습니다. 클로드에게 알려 주세요')
             raise
