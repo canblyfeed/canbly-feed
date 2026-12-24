@@ -1,8 +1,10 @@
 name: 인스타 릴스 자동 발행
 on:
-  # 월·수·금 20:00 (한국 시간). .github/auto-publish.txt가 있으면 허락 없이 자동 발행, 없으면 approved.txt가 있는 편만. GitHub 사정으로 몇 분~수십 분 늦을 수 있음
+  # 그날 reels/<날짜> 폴더가 있으면 20:00~23:30(한국 시간) 사이에 한 번 발행한다. .github/auto-publish.txt가 있으면 허락 없이 자동 발행, 없으면 approved.txt가 있는 편만
+  # GitHub 예약은 몇 시간씩 밀리거나 빠질 수 있어 17:17~23:17에 30분마다 실행한다. 시간대 확인과 중복 방지는 scripts/publish_reel.py가 한다
   schedule:
-    - cron: '0 11 * * 1,3,5'
+    - cron: '17,47 8-13 * * *'
+    - cron: '17 14 * * *'
   push:
     paths: ['.github/dryrun-reel.txt', 'reels/*/approved.txt']   # dryrun-reel.txt: 점검만 / approved.txt: 23시 이후 허락이면 바로 발행
   workflow_dispatch:
@@ -23,7 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0
+          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}   # 밀린 예약도 최신 발행 기록을 보게 한다
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
       - name: 발행
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
@@ -31,6 +34,7 @@ jobs:
           GRAPH_HOST: ${{ vars.GRAPH_HOST }}
           GRAPH_VERSION: ${{ vars.GRAPH_VERSION }}
           POST_DATE: ${{ github.event.inputs.date }}
+          EVENT_NAME: ${{ github.event_name }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
         run: |
           set -o pipefail
@@ -65,4 +69,4 @@ jobs:
           git config user.name "canbly-bot"
           git config user.email "canbly-bot@users.noreply.github.com"
           git add reels/*/published.json || true
-          git diff --cached --quiet || (git commit -m "릴스 발행 기록" && git push)
+          git diff --cached --quiet || (git commit -m "릴스 발행 기록" && git pull --rebase -q origin main && git push origin HEAD:main)

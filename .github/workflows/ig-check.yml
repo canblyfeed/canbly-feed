@@ -1,0 +1,20 @@
+name: 인스타 연결 점검
+on:
+  # 매주 월요일 09:23 (한국 시간). 게시하지 않고 토큰과 연결만 확인한다. 실패하면 GitHub가 메일로 알린다
+  schedule:
+    - cron: '23 0 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: 점검
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GRAPH_HOST: ${{ vars.GRAPH_HOST }}
+          GRAPH_VERSION: ${{ vars.GRAPH_VERSION }}
+        run: python3 scripts/check_ig.py

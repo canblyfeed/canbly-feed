@@ -1,10 +1,19 @@
 """오늘(한국 시간) reels/<날짜>/reel.mp4 를 인스타 릴스로 발행한다. GitHub Actions에서 실행.
 필요한 Secrets: IG_USER_ID, IG_ACCESS_TOKEN / 선택 Variables: GRAPH_HOST, GRAPH_VERSION
 """
-import os,sys,json,time,datetime,urllib.request,urllib.parse
+import os,sys,json,time,datetime,subprocess,urllib.request,urllib.parse
 KST=datetime.timezone(datetime.timedelta(hours=9))
-date=os.environ.get('POST_DATE') or datetime.datetime.now(KST).date().isoformat()
+START='2026-12-28'  # 새 형식 릴스 시작일. 이보다 앞선 날짜의 예전 릴스는 발행하지 않는다
+WINDOW=(datetime.time(20,0),datetime.time(23,30))  # 예약 실행이 실제로 올리는 시간 (한국 시간)
+now=datetime.datetime.now(KST); today=now.date()
 dry=os.environ.get('DRY_RUN','false').lower()=='true'
+date=os.environ.get('POST_DATE') or today.isoformat()
+if os.environ.get('EVENT_NAME')=='schedule':
+    # 예약은 자주 밀리거나 빠지므로 하루에 여러 번 실행된다. 시간대 밖이면 그냥 끝내고, 어제 못 올린 편이 있으면 먼저 올린다
+    if not WINDOW[0]<=now.time()<=WINDOW[1]: print(f'발행 시간대가 아닙니다 ({now:%H:%M})'); sys.exit(0)
+    yesterday=(today-datetime.timedelta(days=1)).isoformat()
+    if yesterday>=START and os.path.exists(f'reels/{yesterday}/reel.mp4') and not os.path.exists(f'reels/{yesterday}/published.json'): date=yesterday
+if date<START and not dry: print(f'{date}: {START} 이전 릴스는 발행하지 않습니다'); sys.exit(0)
 folder=f'reels/{date}'
 if not os.path.exists(f'{folder}/reel.mp4'): print(f'{folder}/reel.mp4 없음: 오늘 발행할 릴스가 없습니다'); sys.exit(0)
 if os.path.exists(f'{folder}/published.json') and not dry: print(f'{folder} 이미 발행됨'); sys.exit(0)
@@ -15,7 +24,7 @@ if not dry and not AUTO and not os.path.exists(f'{folder}/approved.txt'): print(
 if os.environ.get('EVENT')=='approved_push' and datetime.datetime.now(KST).time()<datetime.time(22,55): print('발행 시간(23:00) 전이라 예약 실행을 기다립니다'); sys.exit(0)
 caption=open(f'{folder}/caption.txt',encoding='utf-8').read().strip()
 assert len(caption)<=2200,'캡션이 2200자를 넘습니다'
-repo=os.environ['GITHUB_REPOSITORY']; sha=os.environ.get('GITHUB_SHA','main')
+repo=os.environ['GITHUB_REPOSITORY']; sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()  # 실제로 받은 커밋 (예약이 밀리면 GITHUB_SHA는 옛 커밋일 수 있다)
 # 영상 주소 후보: GitHub raw(application/octet-stream) → 실패하면 jsDelivr(video/mp4)
 urls=[f'https://raw.githubusercontent.com/{repo}/{sha}/{folder}/reel.mp4',f'https://cdn.jsdelivr.net/gh/{repo}@{sha}/{folder}/reel.mp4']
 print(f'{date}: {folder}/reel.mp4')
@@ -37,6 +46,11 @@ def wait(cid):
         time.sleep(10)
     raise RuntimeError(f'{cid} 처리 시간 초과')
 me=call('GET',IG,fields='username'); print(f"계정 @{me.get('username')}")
+def record(mid,link):
+    json.dump({'media_id':mid,'permalink':link,'published_at':datetime.datetime.now(KST).isoformat()},open(f'{folder}/published.json','w'),ensure_ascii=False,indent=1)
+if not dry:  # 올라갔는데 기록만 실패한 경우, 다음 예약 실행이 같은 릴스를 또 올리지 않게 막는다
+    for m in call('GET',f'{IG}/media',fields='id,caption,permalink',limit='10').get('data',[]):
+        if (m.get('caption') or '').strip()==caption: record(m['id'],m.get('permalink')); print('이미 올라간 릴스라 기록만 남깁니다:',m.get('permalink')); sys.exit(0)
 cid=None
 for i,url in enumerate(urls):
     print('업로드 시도:',url)
@@ -47,6 +61,6 @@ for i,url in enumerate(urls):
         if i==len(urls)-1: raise
 if dry: print('DRY_RUN: 영상 업로드·처리까지 정상 (실제 발행은 하지 않음)'); sys.exit(0)
 mid=call('POST',f'{IG}/media_publish',creation_id=cid)['id']
-link=call('GET',mid,fields='permalink').get('permalink')
-json.dump({'media_id':mid,'permalink':link,'published_at':datetime.datetime.now(KST).isoformat()},open(f'{folder}/published.json','w'),ensure_ascii=False,indent=1)
+record(mid,None)  # 주소 조회가 실패해도 발행 기록은 남긴다
+link=call('GET',mid,fields='permalink').get('permalink'); record(mid,link)
 print('발행 완료:',link)
