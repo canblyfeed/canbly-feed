@@ -1,9 +1,9 @@
-"""나레이션이 이끄는 릴스(template/reel/talk.html): <폴더>/reel.json + voice.mp3 -> reel.mp4 + check.jpg
+"""나레이션이 이끄는 릴스(template/reel/talk.html): <폴더>/reel.json + voice.wav -> reel.mp4 + check.jpg
 usage: python3 scripts/talk.py <폴더>
 
 화면은 reel.json의 cues(나레이션에서 그 말이 나오는 초)에 맞춰 바뀐다. 목소리를 새로 만들면 cues도 다시 적는다.
 화면 글자는 한 번에 한 줄만 두고 설명은 목소리에 맡긴다. 배경음과 효과음은 여기서 만든 소리다.
-voice.mp3는 저장소에 올리지 않는다. 일레븐랩스 무료 요금제로 만든 목소리는 상업용으로 쓸 수 없으므로 발행할 영상에는 유료 요금제로 만든 것을 쓴다
+voice.wav는 scripts/narrate.py로 만든다. 일레븐랩스 무료 요금제로 만든 목소리는 상업용으로 쓸 수 없으니 발행할 영상에 쓰지 않는다
 """
 import sys,os,json,subprocess,wave
 import numpy as np
@@ -47,7 +47,7 @@ def sound(reel,voice,path):
     with wave.open(path,'wb') as w:w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((out*32767).astype('<i2').tobytes())
 
 def main(d):
-    js=f'{d}/reel.json';reel=json.load(open(js,encoding='utf-8'));T=reel['cues']['stop'];wav=f'{d}/sound.tmp.wav';sound(reel,f'{d}/voice.mp3',wav)
+    js=f'{d}/reel.json';reel=json.load(open(js,encoding='utf-8'));T=reel['cues']['stop'];wav=f'{d}/sound.tmp.wav';sound(reel,f'{d}/voice.wav',wav)
     F=round(T*FPS);cut=[round(F*i/N) for i in range(N+1)];jobs=[]
     for i in range(N):
         a=subprocess.Popen(['node',f'{R}/template/reel/shot.js',js,str(FPS)],stdout=subprocess.PIPE,env={**os.environ,'SEG':f'{cut[i]}:{cut[i+1]}'})
