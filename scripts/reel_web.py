@@ -3,6 +3,7 @@ usage: python3 scripts/reel_web.py reels/2026-12-28
 
 headline(제목)과 offer(가격)는 영상 내내 고정하고 화면만 바꾼다. 장면(type)은 site(업종별 PC·휴대폰 화면)와 offer(마지막 안내) 두 가지
 reel.json에 "template": "fix"가 있으면 template/reel/fix.html로 만든다: 예시 홈페이지 한 장을 step마다 하나씩 고쳐 보여 준다
+"template": "code"이면 template/reel/code.html로 만든다: 예시 글에 CSS를 step마다 한 줄씩 넣고, 브라우저가 실제로 계산한 줄바꿈과 간격을 보여 준다
 모양과 움직임은 template/reel/reel.html, 화면은 assets/sites/<사이트>/reel_pc.jpg·reel_m.jpg. 소리는 여기서 직접 만든 효과음과 배경음이라 저작권 걱정이 없다
 """
 import sys,os,json,subprocess,wave

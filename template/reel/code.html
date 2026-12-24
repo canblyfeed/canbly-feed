@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2);font-weight:45 920}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;font-family:P;background:#ffd338;color:#17191d}
+body>*{position:absolute}
+#h{left:60px;top:236px;width:960px;font-size:98px;line-height:1.2;font-weight:800;letter-spacing:-.035em;white-space:pre-line}
+#s{left:60px;top:500px;height:92px;display:flex;align-items:center;gap:24px;font-size:52px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
+#s b{width:76px;height:76px;border-radius:16px;background:#17191d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:48px}
+.w{left:60px;top:622px;width:960px;height:806px;border-radius:20px;overflow:hidden;background:#17191d;box-shadow:0 36px 70px #2b241833,0 4px 14px #2b241822}
+.bar{height:56px;display:flex;align-items:center;gap:12px;padding:0 24px;color:#6a6f78;font-size:24px;font-weight:500;background:#fff}
+.bar i{width:14px;height:14px;border-radius:50%;background:#d6d6d6}.bar span{margin-left:auto}
+.pg{position:absolute;left:0;top:56px;width:960px;height:496px;background:#f7f9fb;overflow:hidden;color:#17253a}
+.pg span{position:absolute;white-space:pre;line-height:1}
+/* 글자 위치를 재는 본보기. 단계별로 실제 CSS를 적용해 브라우저가 정한 줄바꿈을 그대로 쓴다 */
+.m{left:0;top:2200px;width:960px;visibility:hidden}.m p{position:absolute;margin:0}
+.m .t{left:56px;top:40px;width:800px;font-size:80px;font-weight:800;line-height:1.25}.m .d{left:56px;top:366px;width:800px;font-size:31px;font-weight:500;line-height:1.2}
+#c{position:absolute;left:0;top:552px;width:960px;height:254px;padding:19px 40px;font:600 37px/54px "DejaVu Sans Mono","Liberation Mono",monospace;color:#fff;white-space:pre}
+#c div{height:54px}#c em{font:600 28px/1 P;color:#aeb4bd;display:inline-block;width:92px;vertical-align:3px}#c i{font-style:normal;color:#ffd338}#c u{text-decoration:none;display:inline-block;width:18px;height:38px;background:#ffd338;vertical-align:-6px}
+.ln{position:absolute;top:0;width:8px;height:496px;background:#17191d;z-index:5}.lb{position:absolute;bottom:18px;left:24px;height:56px;padding:0 22px;border-radius:12px;background:#17191d;color:#fff;font-size:30px;font-weight:700;display:flex;align-items:center;z-index:6}
+</style><body><div id="h"></div><div id="s"></div><div class="w"><div class="bar"><i></i><i></i><i></i><span>예시 화면</span></div><div id="a" class="pg"></div><div id="b" class="pg"></div><div id="c"></div></div><script>
+const C=x=>Math.max(0,Math.min(1,x)),E=x=>1-Math.pow(1-C(x),4),M=x=>{x=C(x);return x*x*(3-2*x)},$=i=>document.getElementById(i);
+let R,T=0,S=[],G=[];const CHANGE=.95;
+// 단계 n까지의 CSS를 적용했을 때 글자마다의 자리
+function measure(css){const m=document.createElement('div');m.className='m';m.innerHTML=`<p class="t">${R.title}</p><p class="d">${R.body}</p>`;document.body.append(m);
+ for(const [sel,k,v] of css)m.querySelectorAll(sel=='all'?'p':sel).forEach(e=>e.style.setProperty(k,v));
+ const o=m.getBoundingClientRect(),out=[];m.querySelectorAll('p').forEach((p,pi)=>{const n=p.firstChild,r=document.createRange();for(let i=0;i<n.length;i++){r.setStart(n,i);r.setEnd(n,i+1);const q=r.getClientRects()[0]||{left:0,top:0,height:0};out.push({ch:n.data[i],p:pi,i,x:q.left-o.left,y:q.top-o.top+q.height/2})}});m.remove();return out}
+const words=()=>{let w=0;return G[0].map(g=>{if(g.i==0)w++;if(g.ch==' '){w++;return -1}return w})};
+function draw(el,s,hot){const a=Math.floor(s),p=s-a,A=G[a],B=G[Math.min(a+1,G.length-1)];
+ el.innerHTML=A.map((g,i)=>{if(g.ch==' ')return '';const f=g.p?31:80,x=g.x+(B[i].x-g.x)*p,y=g.y+(B[i].y-g.y)*p;return `<span style="left:${x}px;top:${y-f/2}px;font-size:${f}px;font-weight:${g.p?500:800};color:${hot&&hot(i)?'#e0452f':g.p?'#546276':'#17253a'}">${g.ch}</span>`}).join('')}
+window.init=async r=>{R=r;$('h').textContent=r.headline;for(const b of r.beats){S.push({b,at:T});T+=b.dur}
+ await document.fonts.load('800 100px P','가');await document.fonts.load('500 30px P','가');await document.fonts.ready;
+ const st=r.beats.filter(b=>b.type=='step');let css=[];G=[measure(css)];for(const b of st){css=css.concat([[b.target,...b.code.split(': ')]]);G.push(measure(css))}
+ window.W=words();return T};
+// 문제인 글자를 빨갛게: split=중간에서 끊긴 단어, last=마지막 줄에 혼자 남은 단어, title·body=제목이나 본문 전체
+const HOT={split:g=>{const bad=new Set;g.forEach((q,i)=>{if(i&&W[i]>0&&W[i]==W[i-1]&&Math.abs(q.y-g[i-1].y)>5)bad.add(W[i])});return i=>bad.has(W[i])},
+ last:g=>{const y=Math.max(...g.filter(q=>!q.p).map(q=>q.y));return i=>!g[i].p&&Math.abs(g[i].y-y)<5},title:g=>i=>!g[i].p,body:g=>i=>!!g[i].p};
+window.seek=t=>{const k=S.findLastIndex(s=>t>=s.at-1e-6),{b,at}=S[k],x=t-at,n=S.filter(q=>q.b.type=='step'),i=n.indexOf(S[k]);
+ const state=n.reduce((a,q)=>a+M((t-q.at-CHANGE)/.55),0),lead=E(x/.3);let hot=null;
+ $('s').style.opacity=k?lead:1;$('s').style.transform=k?`translateY(${(1-lead)*30}px)`:'none';$('b').style.display='none';
+ if(b.type=='open'){$('s').textContent=b.text;hot=HOT.split(G[0])}
+ if(b.type=='step'){$('s').innerHTML=`<b>${i+1}</b>${b.say}`;if(x<CHANGE+.2)hot=HOT[b.hot](G[i])}
+ draw($('a'),Math.min(state,n.length),hot);
+ if(b.type=='end'){$('s').textContent=b.text;const q=x<.8?960*M(x/.8):960*(1-M((x-1.3)/.9));if(q>1){const B=$('b');B.style.display='block';draw(B,0,HOT.split(G[0]));B.style.clipPath=`inset(0 ${960-q}px 0 0)`;B.insertAdjacentHTML('beforeend',`<div class="ln" style="left:${q-8}px"></div>${q>220?'<div class="lb">붙여 넣기 전</div>':''}`)}}
+ $('c').innerHTML=n.map((q,j)=>{const y=t-q.at-.1,full=q.b.code+';',s=full.slice(0,Math.max(0,Math.floor(y*34))),c=s.indexOf(':');return `<div>${y>0?`<em>${q.b.where}</em>`:''}${c<0?s:s.slice(0,c+1)+'<i>'+s.slice(c+1)+'</i>'}${(j==i&&s.length<full.length)||(k==0&&j==0&&t%.8<.5)?'<u></u>':''}</div>`}).join('')};
+</script></body></html>
