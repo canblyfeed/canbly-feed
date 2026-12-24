@@ -3,7 +3,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 (async()=>{const [,,json,fps,times,out]=process.argv,reel=JSON.parse(fs.readFileSync(json));
 const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>{console.error(e);process.exit(1)});
-await p.goto('file://'+path.join(__dirname,'reel.html'));const T=await p.evaluate(x=>init(x),reel);
+await p.goto('file://'+path.join(__dirname,(reel.template||'reel')+'.html'));const T=await p.evaluate(x=>init(x),reel);
 if(fps=='still')for(const t of times.split(',')){await p.evaluate(t=>seek(t),+t);await p.screenshot({type:'jpeg',quality:92,path:path.join(out,t+'.jpg')})}
 else for(let n=0;n<Math.round(T*fps);n++){await p.evaluate(t=>seek(t),n/fps);const f=await p.screenshot({type:'jpeg',quality:95});if(!process.stdout.write(f))await new Promise(r=>process.stdout.once('drain',r))}
 await b.close()})().catch(e=>{console.error(e);process.exit(1)});
