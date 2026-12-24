@@ -170,6 +170,18 @@ def notify(msg):
                         'with title "네이버 블로그 임시저장"'], check=False)
 
 
+def keep_awake():
+    """저장이 끝날 때까지 맥이 잠들지 않게 한다. 잠들면 중간에 몇 분씩 멈추고 버튼 누르기가 실패한다(2026-12-24).
+    이 프로그램이 끝나면 저절로 풀린다. 덮개를 닫아 두면 막지 못한다"""
+    if sys.platform != 'darwin':
+        return
+    try:
+        subprocess.Popen(['caffeinate', '-u', '-t', '5'])                     # 화면을 켜서 완전히 깨운다
+        subprocess.Popen(['caffeinate', '-i', '-s', '-w', str(os.getpid())])  # 끝날 때까지 잠자기 막기
+    except OSError as e:
+        log('잠자기 막기를 켜지 못함', repr(e))
+
+
 def paste_html(page, fr, html):
     """본문 커서 위치에 HTML을 붙여넣는다 (굵게·줄바꿈 유지)"""
     ok = fr.evaluate("""(h) => {
@@ -431,6 +443,7 @@ if __name__ == '__main__':
     if a.login:
         login()
     else:
+        keep_awake()
         try:
             try:
                 write_draft(a.date, a.watch)
