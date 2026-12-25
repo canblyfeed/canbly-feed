@@ -10,7 +10,7 @@ const card=(html,st)=>`<div class="pg" style="left:150px;top:450px;${st}">${html
 const BOX={t:[60,70,660,200],b:[60,310,320,108],i:[60,480,660,400]};
 // 마지막 장면: 저장
 const Z=t=>{const p=E(P(t,c.end,.6)),g=E(P(t,c.save,.5)),k=1+.07*Math.sin(Math.PI*P(t,c.save,.45));
- return bg(Y)+line(t,c.end,t<c.save?'문장은 캡션에':'저장해 두세요')+`<svg style="left:350px;top:560px;transform:scale(${L(.8,1,p)*k});opacity:${p}" width="380" height="500" viewBox="0 0 38 50"><path d="M4 3h30v43L19 34 4 46z" fill="${K}" fill-opacity="${g}" stroke="${K}" stroke-width="3.4" stroke-linejoin="round"/></svg><div style="left:0;width:1080px;top:1180px;text-align:center;font-size:44px;font-weight:600;color:${K};opacity:${p}">@mktlib_official</div>`};
+ return bg(Y)+line(t,c.end,t<c.save?(R.end_line||'문장은 캡션에'):'저장해 두세요')+`<svg style="left:350px;top:560px;transform:scale(${L(.8,1,p)*k});opacity:${p}" width="380" height="500" viewBox="0 0 38 50"><path d="M4 3h30v43L19 34 4 46z" fill="${K}" fill-opacity="${g}" stroke="${K}" stroke-width="3.4" stroke-linejoin="round"/></svg><div style="left:0;width:1080px;top:1180px;text-align:center;font-size:44px;font-weight:600;color:${K};opacity:${p}">@mktlib_official</div>`};
 window.init=async r=>{R=r;S=r.sites;c=r.cues;await Promise.all((S||[]).flatMap(s=>s.photos).map(q=>{const i=new Image;i.src='../../'+q;(window.keep=window.keep||[]).push(i);return i.decode()}));
  for(const w of [500,600,700,800])await document.fonts.load(`${w} 90px P`,'가');await document.fonts.ready;return c.stop};
 window.seek=async t=>{F.innerHTML=t<c.end?FILM(t):Z(t);await Promise.all([...document.images].map(i=>i.decode()))};
