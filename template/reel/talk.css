@@ -1,0 +1,12 @@
+@font-face{font-family:P;src:url(../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2);font-weight:45 920}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;font-family:P;word-break:keep-all;letter-spacing:-.03em}
+.f,.f>*,.pg>*{position:absolute}.f{inset:0;overflow:hidden}
+/* 화면 글자는 한 번에 한 줄. 자세한 말은 나레이션이 한다 */
+.ln{left:0;width:1080px;top:264px;text-align:center;font-size:100px;line-height:1.2;font-weight:800;letter-spacing:-.045em;white-space:nowrap}
+.pg{width:780px;height:940px;border-radius:28px;overflow:hidden}
+.t{font-size:80px;font-weight:800;line-height:1.24;white-space:pre-line}
+.b{border-radius:16px;color:#fff;font-size:42px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.im{border-radius:20px;overflow:hidden}.im img{position:absolute;top:0;height:100%;object-fit:cover}
+.sl{border:6px dashed #17191d;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:76px;font-weight:800;color:#17191d}
+.ex{font-size:28px;font-weight:500;letter-spacing:-.01em}

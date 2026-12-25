@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><link rel="stylesheet" href="talk.css"><body><div class="f" id="F"></div><script src="talk.js"></script><script>
+// 1. 같은 내용인데 맡길 때마다 다른 화면이 나온다
+const LOOK=[
+ s=>['#fff',box('t',[60,70,660,200],'color:#2b2f36;text-align:center',s.t)+box('b',[230,300,320,108],'background:#e4572e;border-radius:60px',s.b)+box('im',[60,470,660,410],'',imgs(s,660))],
+ s=>['#1c1f3a',box('im',[0,0,780,420],'border-radius:0',imgs(s,780))+box('t',[60,480,660,200],'color:#c9b8ff',s.t)+box('b',[60,740,660,120],'background:#7a4de8',s.b)],
+ s=>['#ffe1e8',box('im',[430,60,290,820],'',imgs({photos:s.photos.slice(0,1)},290))+box('t',[50,120,360,420],'color:#b3235a;font-size:62px',s.t.replace('\n',' '))+box('b',[50,640,290,100],'background:#17191d;border-radius:0',s.b)]];
+const A=t=>{const at=[0,c.make,c.design],go=c.vary,z=E(P(t,go,.6));
+ return bg(Y)+LOOK.map((f,i)=>{if(t<at[i])return '';const [b,h]=f(S[0]),p=i?E(P(t,at[i],.45)):1,x=[-245,0,245][i]*z,y=[70,-40,70][i]*z;
+  return card(h,`background:${b};box-shadow:0 24px 60px rgba(60,40,0,.25);transform:translate(${x+(1-p)*1000}px,${y}px) rotate(${[-9,0,9][i]*z+(1-p)*8}deg) scale(${L(1,.62,z)});z-index:${i==1&&z?5:i}`)}).join('')+line(t,-1,t<go?'AI로 만든 홈페이지':'매번 제각각')+`<div class="ex" style="left:0;width:1080px;top:1420px;text-align:center;color:#6b5510">예시 화면</div>`};
+
+// 2. 같은 페이지, 세 가지 방법. 그대로 점수 막대가 된다 (막대는 0점부터, 1000px이 5점)
+const X=[90,402,714],H=v=>v/5*1000;
+const B=t=>{const at=[c.n1,c.n2,c.n3],i=t<c.way1?-1:t<c.way2?0:t<c.way3?1:2,name=['그냥 시키면','‘전문가처럼’ 시키면','틀을 먼저 정하면'];
+ let h=i<0?line(t,c.study,'세 가지로 만들어 보니'):line(t,[c.way1,c.way2,c.way3][i],name[i]);
+ h+=`<div class="ex" style="left:0;width:1080px;top:396px;text-align:center;color:#5d636c;font-size:32px">${R.source_label}</div>`;
+ h+=X.map((x,j)=>{const p=E(P(t,c.study+.5+j*.35,.5)),u=E(P(t,at[j],.9),3),on=i==j,v=R.scores[j],hh=L(200,H(v),u),up=t>=at[j];
+  return `<div style="left:${x}px;width:276px;top:${1440-hh+(1-p)*300}px;height:${hh}px;opacity:${p};border-radius:22px 22px 0 0;background:${up?(j==2?'#0B7A68':'#aab0b7'):'#dfe3e6'};${on&&!up?`box-shadow:inset 0 0 0 8px ${K}`:''}"></div>
+  <div style="left:${x}px;width:276px;top:1290px;opacity:${p};text-align:center;font-size:56px;font-weight:800;color:${up?W:'#6b727a'}">${['그냥','전문가','틀 먼저'][j]}</div>
+  <div style="left:${x-20}px;width:316px;top:${1440-hh-142}px;opacity:${P(t,at[j],.2)};text-align:center;font-size:${j==2?128:108}px;font-weight:800;font-variant-numeric:tabular-nums;color:${j==2?'#0B7A68':K}">${v.toFixed(2)}</div>`}).join('');
+ return bg(W)+h};
+
+// 3. 틀 정하기: 색 세 개 -> 칸 세 개
+const slot=(k,n,p,o=1)=>p<=0?'':box('sl',BOX[k],`opacity:${o};transform:scale(${L(.86,1,E(p))});opacity:${C(p*3)*o}`,n);
+const D=t=>{const col=[S[0].colors.bg,S[0].colors.accent,S[0].colors.ink],n=['배경','버튼','글자'],q=E(P(t,c.how,.6)),z=M(P(t,c.slots,.55));
+ let h=t<c.first?line(t,c.how,'틀 정하는 법'):t<c.slots?line(t,c.first,'1. 색은 세 개만'):line(t,c.slots,'2. 칸 나누기');
+ h+=card('',`background:${z?S[0].colors.bg:W};border:8px solid ${K};transform:scale(${L(.9,1,q)});opacity:${q}`);
+ h+=col.map((v,i)=>{const p=E(P(t,c.color+i*.28,.5)),y=530+i*270;return p<=0||z>=1?'':`<div style="left:${L(230,240+i*230,z)}px;top:${L(y,1210,z)}px;width:${L(620,140,z)}px;height:${L(230,140,z)}px;border-radius:24px;background:${v};border:${i?0:4}px solid #b9c4c0;transform:scale(${L(.7,1,p)});opacity:${C(p*2)*(1-z)};display:flex;align-items:center;justify-content:center;font-size:76px;font-weight:800;color:${i?W:K}">${z>.2?'':n[i]}</div>`}).join('');
+ h+=card(slot('t','제목',P(t,c.title,.45))+slot('b','버튼',P(t,c.button,.45))+slot('i','사진',P(t,c.photo,.45)),'');
+ return bg(W)+h};
+
+// 4. 정한 것만 써서 완성하고, 같은 틀에서 내용만 바꾼다
+const page=(s,o=()=>'')=>card(box('t',BOX.t,`color:${s.colors.ink};${o(0)}`,s.t)+box('b',BOX.b,`background:${s.colors.accent};${o(1)}`,s.b)+box('im',BOX.i,o(2),imgs(s,660)),`background:${s.colors.bg};box-shadow:0 40px 90px rgba(0,0,0,.2)`);
+const G=t=>{const at=[c.fill,c.swap1,c.swap2],i=Math.max(0,at.findLastIndex(a=>t>=a)),s=S[i];
+ const wire=bg(W)+card(slot('t','제목',1)+slot('b','버튼',1)+slot('i','사진',1),`background:${S[0].colors.bg};border:8px solid ${K}`);
+ const ex=`<div class="ex" style="left:0;width:1080px;top:1404px;text-align:center;color:#fff">예시 화면</div>`;
+ if(!i){const p=M(P(t,c.fill,.9));return wire+line(t,c.only,'3. 정한 대로만')+(p?`<div class="f" style="background:${s.colors.accent};clip-path:inset(0 ${100*(1-p)}% 0 0)">${page(s)}${ex}${line(9,0,'3. 정한 대로만',W)}</div>`:'')}
+ const u=t-at[i],pr=S[i-1],m=M(P(u,0,.6)),roll=k=>{const q=E(P(u,.08+k*.1,.55));return `transform:translateY(${(1-q)*70}px);opacity:${q};`};
+ return bg(pr.colors.accent)+bg(s.colors.accent,`opacity:${m}`)+page(s,roll)+ex+line(i>1?9:t,i>1?0:at[1],'내용만 바꾸기',W)};
+FILM=t=>t<c.study?A(t):t<c.how?B(t):t<c.only?D(t):G(t);
+</script></body></html>
