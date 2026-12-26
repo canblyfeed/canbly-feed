@@ -146,6 +146,8 @@ def draft_titles_text(fr):
 
 def save_draft(fr, title):
     """[저장]을 누르고, 임시저장 목록에 이 제목이 실제로 있는지 확인한다. 없으면 다시 누른다(최대 3번)"""
+    if not wait_uploads(fr):
+        raise RuntimeError('사진 업로드가 끝나지 않아 저장하지 않았습니다')
     for n in range(1, 4):
         close_popups(fr)
         save = fr.locator(SAVE_BTN).first
@@ -212,7 +214,33 @@ def to_end(page, fr):
     page.keyboard.press('Control+End' if sys.platform != 'darwin' else 'Meta+ArrowDown')
 
 
+def wait_uploads(fr, seconds=180):
+    """앞 사진 업로드가 끝날 때까지 기다린다. 네이버는 자리만 먼저 만들고 뒤에서 올리는데,
+    그동안은 [사진]을 눌러도 파일 창이 열리지 않는다(2026-12-25 화면 캡처로 확인).
+    끝나면 True, 시간이 지나도 "업로드 준비 중입니다"가 남아 있으면 False"""
+    quiet = 0
+    end = time.time() + seconds
+    while time.time() < end:
+        busy = fr.evaluate("""() => {
+          const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          while (w.nextNode()) {
+            const e = w.currentNode.parentElement;
+            if (/(업로드|전송)\\s*(준비\\s*)?중/.test(w.currentNode.data) && e
+                && !e.closest('.se-text, .se-quotation, .se-documentTitle, script, style')
+                && e.getClientRects().length) return true;
+          }
+          return false;
+        }""")
+        quiet = 0 if busy else quiet + 1
+        if quiet >= 3:      # 잠깐 사라진 것을 끝난 것으로 보지 않게 1.5초 연속 확인
+            return True
+        time.sleep(0.5)
+    log('경고: 사진 업로드가 오래 걸립니다')
+    return False
+
+
 def add_image(page, fr, path):
+    wait_uploads(fr)
     before = fr.locator('.se-component.se-image').count()
     btn = fr.locator('button.se-image-toolbar-button, button[data-name="image"]').first
     # [사진]을 눌러도 파일 창이 안 열릴 때가 있다(2026-12-22, 12-23). 잠시 뒤 다시 누른다
@@ -228,6 +256,7 @@ def add_image(page, fr, path):
             if n == 4:
                 raise
             close_popups(fr)
+            wait_uploads(fr)
             to_end(page, fr)
             time.sleep(3)
     for _ in range(60):  # 업로드 끝날 때까지
@@ -236,7 +265,7 @@ def add_image(page, fr, path):
         time.sleep(0.5)
     else:
         raise RuntimeError(f'이미지 업로드가 끝나지 않았습니다: {os.path.basename(path)}')
-    time.sleep(1.0)
+    wait_uploads(fr)
     to_end(page, fr)
 
 
