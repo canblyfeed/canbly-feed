@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><link rel="stylesheet" href="talk.css"><body><div class="f" id="F"></div><script src="talk.js"></script><script>
+// 미리보기에서 고칠 곳을 고르고 말로 적으면 AI가 되묻고 고친다. 실제 편집 화면이 아니라 설명을 위해 그린 그림이다
+const O='#c2552d',D='#c3c9cf',G='#e3e7ea';
+const r=(x,y,w,h,col,o='',s='')=>`<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:14px;background:${col};${o}">${s}</div>`;
+const note=(s,col='#5d636c')=>`<div class="ex" style="left:0;width:1080px;top:1410px;text-align:center;color:${col};font-size:32px">${s}</div>`;
+const say=(x,y,w,h,col,ink,s,o='')=>r(x,y,w,h,col,`border-radius:34px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;white-space:nowrap;color:${ink};${o}`,s);
+const hand=(x,y,k=1)=>`<svg style="left:${x}px;top:${y}px;transform-origin:0 0;transform:scale(${k});filter:drop-shadow(0 8px 14px rgba(0,0,0,.28))" width="96" height="112" viewBox="0 0 24 28"><path d="M3 2v20l5.4-4.8 3.6 8 3.6-1.6-3.6-7.8H19z" fill="${K}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+// 고칠 페이지. q: 0이면 작은 버튼, 1이면 크게 바뀐 버튼
+const page=(q,sel)=>`<div class="t" style="left:50px;top:56px;width:680px;font-size:76px;color:${S[0].colors.ink}">${S[0].t}</div>`
+ +`<div class="b" style="left:50px;top:${L(292,280,q)}px;width:${L(190,430,q)}px;height:${L(62,120,q)}px;font-size:${L(28,54,q)}px;background:${q>0?`color-mix(in srgb,${S[0].colors.accent} ${q*100}%,#9aa2ab)`:'#9aa2ab'}">${S[0].b}</div>`
+ +(sel?`<div style="left:${50-16}px;top:${L(292,280,q)-16}px;width:${L(190,430,q)+32}px;height:${L(62,120,q)+32}px;border:8px solid ${O};border-radius:26px;opacity:${sel};transform:scale(${L(1.15,1,sel)})"></div>`:'')
+ +`<div class="im" style="left:50px;top:450px;width:680px;height:440px"><img src="../../${S[0].photos[0]}" style="left:0;width:100%"></div>`;
+const Edit=t=>{const q=M(P(t,c.ans+.15,.6)),sel=E(P(t,c.sel,.35)),m=M(P(t,c.pick+.1,.9)),up=E(P(t,c.type-.2,.5)),s='버튼을 눈에 띄게',n=Math.floor(C((t-c.type)/1.0)*s.length),qa=E(P(t,c.q-.1,.4)),an=E(P(t,c.ans-.25,.3));
+ const first=t<c.pick,k=E(P(t,0,.5));
+ return bg(first?Y:W)+card(page(q,sel*(1-P(t,c.ans+1,.4))),`background:#fff;border:8px solid ${K};${first?'box-shadow:0 30px 80px rgba(60,40,0,.25);':''}transform:scale(${first?L(.95,1,k):1})`)
+ +(t>c.pick&&t<c.ans?hand(L(900,330,m),L(1240,800,m),1-.12*Math.sin(Math.PI*P(t,c.sel-.1,.3))):'')
+ +(up&&t<c.ask?say(270,1190,540,130,O,W,s.slice(0,n)||'&nbsp;',`transform:translateY(${(1-up)*60}px);opacity:${up};box-shadow:0 20px 50px rgba(0,0,0,.3)`):'')
+ +(t>=c.ask&&qa?say(190,1010,700,130,K,W,'크기도 같이 키울까요?',`transform:translateY(${(1-qa)*60}px);opacity:${qa};box-shadow:0 20px 50px rgba(0,0,0,.3)`):'')
+ +(an?say(590,1170,300,120,O,W,'네, 크게요',`transform:translateY(${(1-an)*50}px);opacity:${an};box-shadow:0 20px 50px rgba(0,0,0,.3)`):'')
+ +line(t,first?-1:t<c.ask?c.pick:c.ask,first?'말로 고치는 홈페이지':t<c.type?'고칠 곳을 고르고':t<c.ask?'말로 적으면':'AI가 되물어요')
+ +(first?`<div class="ex" style="left:0;width:1080px;top:396px;text-align:center;color:#5a4708;font-size:32px">식스샵 프로 제작 에이전트, 2026년 12월 24일</div>`:'')+note('실제 편집 화면이 아닌, 설명을 위해 그린 그림',first?'#5a4708':undefined)};
+// 다른 AI에서도 쓰는 방법 두 가지
+const Do=t=>{const a=E(P(t,c.copy,.5)),b1=E(P(t,c.one+.1,.5)),b2=E(P(t,c.two+.1,.5)),x=E(P(t,c.one,.4));
+ const mini=(i,on)=>{const h=[150,300,170][i],y=[0,174,498][i];return r(40,40+y,700,h,on&&i==0?'#fdeee7':'#eef1f3',on&&i==0?`box-shadow:0 0 0 8px ${O}`:`opacity:${on?.45:1}`)+r(70,40+y+36,300,34,on&&i==0?O:D,`opacity:${on&&i?.45:1}`)+r(70,40+y+88,200,24,on&&i==0?'#e9b39d':D,`opacity:${on&&i?.45:1}`)};
+ return bg(W)+card([0,1,2].map(i=>mini(i,x>.1)).join(''),`background:#fff;border:8px solid ${K};height:760px;transform:translateX(${(1-a)*1000}px)`)
+ +(b1?say(170,1000,560,120,O,W,'이 부분만 고쳐 주세요',`transform:translateY(${(1-b1)*60}px);opacity:${b1};box-shadow:0 20px 50px rgba(0,0,0,.25)`):'')
+ +(b2?say(230,1150,680,120,K,W,'모르면 먼저 물어봐 주세요',`transform:translateY(${(1-b2)*60}px);opacity:${b2};box-shadow:0 20px 50px rgba(0,0,0,.25)`):'')
+ +line(t,t<c.one?c.copy:t<c.two?c.one:c.two,t<c.one?'다른 AI도 이렇게':t<c.two?'한 곳만 고르기':'되물어 달라고 하기')+note('설명을 위해 그린 그림')};
+FILM=t=>t<c.copy?Edit(t):Do(t);
+</script></body></html>
