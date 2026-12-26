@@ -23,12 +23,31 @@
 #hk .h-nav ul{display:flex;gap:4px;margin-left:auto}
 #hk .h-nav li a{display:flex;align-items:center;height:44px;padding:0 14px;font-size:15px;font-weight:600}
 #hk .h-nav .h-cta{display:flex;align-items:center;height:44px;padding:0 20px;border-radius:99px;background:#fff;color:var(--gd);font-size:15px;font-weight:700}
-#hk .h-hero{position:relative;background:var(--g);color:#fff;height:clamp(680px,calc(100vh - var(--b,0px)),940px);overflow:hidden;text-align:center}
-#hk h1{position:absolute;top:112px;left:0;right:0;font-size:min(9.6vw,15.5vh,138px);line-height:1.12;font-weight:800;letter-spacing:-.045em;color:var(--mint)}
+#hk .h-hero{background:var(--g);color:#fff;padding-top:116px;text-align:center}
+#hk h1{font-size:min(8.4vw,15vh,124px);line-height:1.14;font-weight:800;letter-spacing:-.045em;color:var(--mint)}
 #hk h1 span{display:inline-block}
-#hk .h-room{position:absolute;left:50%;top:calc(108px + min(8.6vw,14vh,124px));bottom:52px;transform:translateX(-50%);aspect-ratio:1}
+#hk .h-lead{max-width:620px;margin:18px auto 0!important;padding:0 20px!important;font-size:19px!important;line-height:1.6!important;font-weight:500!important;text-wrap:balance}
+#hk .h-lead span{display:block}
+#hk .h-logo,#hk .h-cta{white-space:nowrap;flex:none}
+#hk .h-two-btn{display:flex;justify-content:center;gap:10px;margin-top:26px}
+#hk .h-w1{background:#fff!important;color:var(--gd)!important}
+#hk .h-w2{box-shadow:inset 0 0 0 2px rgba(255,255,255,.7);color:#fff!important}
+#hk .h-stage{display:grid;grid-template-columns:1fr minmax(0,620px) 1fr;align-items:center;gap:32px;width:min(1200px,100% - 48px);margin:20px auto 0}
+#hk .h-mid{position:relative;padding-bottom:44px}
+#hk .h-room{aspect-ratio:1}
 #hk .h-room img{width:100%;height:100%;object-fit:contain}
-#hk .h-ask{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:min(600px,100% - 40px)}
+#hk .h-side{display:flex;flex-direction:column;align-items:center;padding:20px 8px!important;border-radius:24px;text-align:center!important;font-size:17px;line-height:1.55;text-wrap:balance;transition:background-color .15s}
+#hk .h-side b{margin-top:6px;font-size:28px;font-weight:800;line-height:1.4}
+#hk .h-side span{margin-top:4px}
+#hk .h-side em{margin-top:12px;font-style:normal;font-weight:700;border-bottom:2px solid var(--mint);line-height:1.5}
+#hk .h-can{margin-top:64px;padding:44px 0 52px;background:var(--gd)}
+#hk .h-can h2{font-size:24px}
+#hk .h-can ul{display:grid;grid-template-columns:repeat(4,1fr);margin-top:24px!important}
+#hk .h-can li+li{border-left:1px solid rgba(255,255,255,.25)}
+#hk .h-can a{display:block;height:100%;padding:8px 16px}
+#hk .h-can b{display:block;font-size:20px;font-weight:700;color:var(--mint)}
+#hk .h-can span{display:block;margin-top:2px;font-size:16px;text-wrap:balance}
+#hk .h-ask{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(600px,100%)}
 #hk .h-box{display:flex;align-items:center;gap:8px;height:72px;padding:0 10px 0 30px;border-radius:99px;background:#fff;color:var(--ink);box-shadow:0 14px 40px rgba(4,40,30,.28);text-align:left}
 #hk .h-box input{flex:1;min-width:0;height:52px;border:0;background:none;font-size:18px;font-weight:600;outline:0;padding:0}
 #hk .h-box input::placeholder{color:#5d6d67;opacity:1;font-weight:500}
@@ -132,25 +151,25 @@
 #hk .h-end{background:var(--g);color:#fff;text-align:center;padding:104px 0 112px}
 #hk .h-end h2{font-size:56px;color:var(--mint)}
 #hk .h-end p{margin:16px 0 32px;font-size:18px}
-#hk .h-end .h-btn{background:#fff;color:var(--gd)}
 #hk .h-foot{padding:40px 0 48px;font-size:15px;color:var(--sub);text-align:center}
 #hk .h-stick{position:fixed;z-index:40;left:50%;bottom:calc(24px + var(--b,0px));width:min(440px,100% - 32px);transform:translate(-50%,240px);visibility:hidden;transition:transform .3s cubic-bezier(.22,1,.36,1),visibility .3s}
 #hk .h-stick.on{transform:translate(-50%,0);visibility:visible}
-#hk .h-stick a{display:flex;align-items:center;height:68px;padding:0 9px 0 28px;border-radius:99px;background:#fff;box-shadow:0 10px 36px rgba(4,40,30,.26),0 0 0 1px rgba(19,35,30,.06);font-weight:600}
-#hk .h-stick b{margin-left:10px;font-weight:800;font-size:20px;color:var(--gd);font-variant-numeric:tabular-nums}
-#hk .h-stick .h-go{margin-left:auto}
-@media(hover:hover) and (pointer:fine){#hk .h-btn:hover{background:var(--gd)}#hk .h-ans .h-btn:hover,#hk .h-end .h-btn:hover{background:var(--mint)}#hk .h-bill .h-btn:hover{background:#25423a}#hk .h-card:hover{background:#e3efea!important}#hk .h-card[aria-pressed=true]:hover{background:var(--g)!important}}
-@media(max-width:991px){#hk .h-est,#hk .h-pick,#hk .h-why{grid-template-columns:1fr;gap:32px}#hk .h-pick{gap:0}#hk .h-ans{grid-template-columns:1fr;gap:20px}#hk .h-nav ul{display:none}#hk .h-nav .h-cta{margin-left:auto}#hk .h-days{grid-template-columns:1fr}#hk .h-days li{min-height:0;display:flex;gap:16px;align-items:baseline;padding:18px 20px}#hk .h-days b{flex:none;width:44px;margin:0}#hk .h-days li:first-child{border-radius:20px 20px 0 0}#hk .h-days li:last-child{border-radius:0 0 20px 20px}#hk .h-view{min-height:0;aspect-ratio:4/3}}
+#hk .h-stick{display:flex;align-items:center;gap:8px;height:68px;padding:0 8px 0 0;border-radius:99px;background:#fff;box-shadow:0 10px 36px rgba(4,40,30,.26),0 0 0 1px rgba(19,35,30,.06)}
+#hk .h-sp{flex:1;display:flex;align-items:center;flex-wrap:wrap;height:68px;padding-left:28px;font-weight:600;align-content:center;column-gap:10px;line-height:1.25;white-space:nowrap}
+#hk .h-stick b{font-weight:800;font-size:20px;color:var(--gd);font-variant-numeric:tabular-nums}
+#hk .h-stick .h-btn{flex:none;min-height:52px;padding:0 26px;color:#fff}
+#hk .h-fn{margin:4px 0 18px!important;font-size:15px!important;line-height:1.55!important}
+@media(hover:hover) and (pointer:fine){#hk .h-btn:hover{background:var(--gd)}#hk .h-ans .h-btn:hover,#hk .h-w1:hover{background:var(--mint)!important}#hk .h-side:hover{background:rgba(255,255,255,.1)}#hk .h-can a:hover b{text-decoration:underline}#hk .h-bill .h-btn:hover{background:#25423a}#hk .h-card:hover{background:#e3efea!important}#hk .h-card[aria-pressed=true]:hover{background:var(--g)!important}}
+@media(max-width:991px){#hk .h-est,#hk .h-pick,#hk .h-why{grid-template-columns:1fr;gap:32px}#hk .h-pick{gap:0}#hk .h-ans{grid-template-columns:1fr;gap:20px}#hk .h-nav ul{display:none}#hk .h-stage{grid-template-columns:1fr 1fr;gap:12px}#hk .h-mid{grid-column:1/-1;order:-1;width:min(620px,100%);margin:0 auto}#hk .h-can ul{grid-template-columns:1fr 1fr;gap:20px 0}#hk .h-can li:nth-child(3){border:0}#hk .h-nav .h-cta{margin-left:auto}#hk .h-days{grid-template-columns:1fr}#hk .h-days li{min-height:0;display:flex;gap:16px;align-items:baseline;padding:18px 20px}#hk .h-days b{flex:none;width:44px;margin:0}#hk .h-days li:first-child{border-radius:20px 20px 0 0}#hk .h-days li:last-child{border-radius:0 0 20px 20px}#hk .h-view{min-height:0;aspect-ratio:4/3}}
+@media(max-width:1180px) and (min-width:992px){#hk .h-nav li a{padding:0 8px}}
 @media(max-width:640px){
 #hk{font-size:16px}
 #hk .h-w,#hk .h-nav .h-w{width:calc(100% - 40px)}
 #hk h2{font-size:28px}#hk h3{font-size:20px}
 #hk .h-sec{padding:76px 0}#hk .h-hd{margin-bottom:28px}#hk .h-hd p{font-size:16px;margin-top:10px}
-#hk .h-nav .h-w{height:68px}
-#hk .h-hero{height:clamp(600px,calc(100vh - var(--b,0px)),860px);height:clamp(600px,calc(100svh - var(--b,0px)),860px)}
-#hk h1{top:88px;font-size:min(18.4vw,76px)}#hk h1 span{display:block}
-#hk .h-room{top:calc(88px + min(35vw,146px));bottom:auto;width:min(104vw,56vh)}
-#hk .h-ask{bottom:32px}#hk .h-ask p{font-size:16px;margin-bottom:10px}
+#hk .h-nav .h-w{height:68px;gap:8px}#hk .h-lead span{display:inline}#hk .h-nav .h-cta{padding:0 16px}
+#hk .h-hero{padding-top:88px}#hk h1{font-size:min(17vw,76px)}#hk h1 span{display:block}#hk .h-logo{font-size:20px;gap:8px}#hk .h-logo svg{width:22px;height:22px}#hk .h-lead{font-size:16px!important;margin-top:12px!important;padding:0 24px!important}#hk .h-two-btn{margin-top:20px;padding:0 20px;gap:8px}#hk .h-two-btn .h-btn{flex:1;max-width:220px;padding:0 10px;min-height:54px}#hk .h-stage{width:calc(100% - 40px)}#hk .h-side{font-size:15px;padding:12px 4px!important}#hk .h-side img{width:92px;height:92px}#hk .h-side b{font-size:22px}#hk .h-can{margin-top:36px;padding:36px 0 40px}#hk .h-can h2{font-size:20px}#hk .h-can a{padding:4px 10px}#hk .h-can b{font-size:18px}#hk .h-can span{font-size:15px}
+#hk .h-ask p{font-size:16px;margin-bottom:10px}
 #hk .h-box{height:64px;padding:0 8px 0 24px}#hk .h-box input{font-size:17px}#hk .h-go{width:48px;height:48px}
 #hk .h-grid{grid-template-columns:1fr 1fr;gap:10px}
 #hk .h-card{font-size:17px!important;padding:14px 8px 18px!important;border-radius:20px}#hk .h-card img{width:104px;height:104px}
@@ -163,25 +182,33 @@
 #hk .h-dark h2{margin-bottom:32px}#hk .h-why img{border-radius:20px;aspect-ratio:4/3}#hk .h-why h3{font-size:20px}#hk .h-why li{padding:20px 0}#hk .h-days{margin-top:48px}#hk .h-days b{font-size:18px}
 #hk .h-faq summary{font-size:18px;padding:20px 2px}#hk .h-faq p{padding:0 8px 22px 2px}
 #hk .h-end{padding:76px 0 80px}#hk .h-end h2{font-size:36px}#hk .h-end p{font-size:16px}
-#hk .h-stick{bottom:calc(14px + var(--b,0px))}#hk .h-stick a{height:62px;padding-left:22px}#hk .h-stick b{font-size:18px}
+#hk .h-stick{bottom:calc(14px + var(--b,0px))}#hk .h-stick{height:64px}#hk .h-sp{padding-left:22px;font-size:14px}#hk .h-stick b{font-size:18px}#hk .h-stick .h-btn{min-height:50px;padding:0 24px}
 }
 @media(prefers-reduced-motion:reduce){#hk *{transition:none!important}}
 </style>
 <div id="hk" lang="ko">
 <header class="h-nav"><div class="h-w">
-<a class="h-logo" href="#hk"><svg viewBox="0 0 26 26" aria-hidden="true"><g fill="#fff" fill-opacity=".45"><rect width="11.5" height="11.5" rx="2.5"/><rect x="14.5" width="11.5" height="11.5" rx="2.5"/><rect y="14.5" width="11.5" height="11.5" rx="2.5"/></g><rect x="14.5" y="14.5" width="11.5" height="11.5" rx="2.5" fill="#fff"/></svg>한칸</a>
-<ul><li><a href="#hk-find">불편한 곳 찾기</a></li><li><a href="#hk-ba">전후 보기</a></li><li><a href="#hk-tile">타일 고르기</a></li><li><a href="#hk-faq">자주 묻는 질문</a></li></ul>
-<a class="h-cta" href="#hk-est">예상 금액 보기</a></div></header>
+<a class="h-logo" href="#hk"><svg viewBox="0 0 26 26" aria-hidden="true"><g fill="#fff" fill-opacity=".45"><rect width="11.5" height="11.5" rx="2.5"/><rect x="14.5" width="11.5" height="11.5" rx="2.5"/><rect y="14.5" width="11.5" height="11.5" rx="2.5"/></g><rect x="14.5" y="14.5" width="11.5" height="11.5" rx="2.5" fill="#fff"/></svg>욕실주방 고치는집</a>
+<ul><li><a href="#hk-find">불편한 곳 찾기</a></li><li><a href="#hk-ba">전후 보기</a></li><li><a href="#hk-tile">타일 고르기</a></li><li><a href="#hk-est">예상 금액 보기</a></li><li><a href="#hk-faq">자주 묻는 질문</a></li></ul>
+<a class="h-cta" href="#hk-form">문의하기</a></div></header>
 <section class="h-hero">
-<h1><span>욕실만 바꿔도</span> <span>새집</span></h1>
-<div class="h-room"><img data-i="hero" alt="하얀 타일, 유리 샤워칸, 나무 세면대가 있는 욕실 한 칸을 그린 3D 그림"></div>
+<h1><span>욕실·주방</span> <span>고쳐 드려요</span></h1>
+<p class="h-lead"><span>깨진 타일 한 장부터 욕실 전체 공사까지 합니다.</span> <span>불편한 곳만 골라 맡기고, 얼마인지도 여기서 바로 보세요.</span></p>
+<div class="h-two-btn" id="hk-first"><a class="h-btn h-w1" href="#hk-form">문의하기</a><a class="h-btn h-w2" href="#hk-est">예상 금액 보기</a></div>
+<div class="h-stage">
+<button class="h-side" type="button" data-go="bath"><img data-i="i_tub" alt="" width="120" height="120"><b>욕실</b><span>타일, 변기, 욕조, 세면대, 환풍기를 고쳐요</span><em>욕실 금액 보기</em></button>
+<div class="h-mid"><div class="h-room"><img data-i="hero" alt="하얀 타일, 유리 샤워칸, 나무 세면대가 있는 욕실 한 칸을 그린 3D 그림"></div>
 <form class="h-ask" id="hk-ask"><p><label for="hk-q">어디가 불편하세요?</label></p>
-<div class="h-box"><input id="hk-q" type="text" autocomplete="off" maxlength="80" placeholder="타일이 깨졌어요"><button class="h-go" type="submit" aria-label="찾아보기"><svg viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19V3M4 10l7-7 7 7"/></svg></button></div></form>
+<div class="h-box"><input id="hk-q" type="text" autocomplete="off" maxlength="80" placeholder="타일이 깨졌어요"><button class="h-go" type="submit" aria-label="찾아보기"><svg viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19V3M4 10l7-7 7 7"/></svg></button></div></form></div>
+<button class="h-side" type="button" data-go="kit"><img data-i="i_sink" alt="" width="120" height="120"><b>주방</b><span>싱크대, 상판, 타일, 수도꼭지, 조명을 고쳐요</span><em>주방 금액 보기</em></button>
+</div>
+<div class="h-can"><div class="h-w"><h2>문의하기 전에 여기서 해 볼 수 있어요</h2>
+<ul><li><a href="#hk-find"><b>불편한 곳 찾기</b><span>누르면 며칠 걸리는지 알려 줘요</span></a></li><li><a href="#hk-ba"><b>전후 보기</b><span>옆으로 밀면 고친 뒤가 보여요</span></a></li><li><a href="#hk-tile"><b>타일 고르기</b><span>색을 누르면 욕실이 바뀌어요</span></a></li><li><a href="#hk-est"><b>예상 금액 보기</b><span>크기를 맞추면 금액이 나와요</span></a></li></ul></div></div>
 </section>
 <section class="h-sec" id="hk-find"><div class="h-w">
 <div class="h-hd"><h2>집에서 불편한 곳을 눌러 보세요</h2><p>왜 고쳐야 하는지, 며칠 걸리고 얼마인지 바로 알려 드려요.</p></div>
 <div class="h-grid" id="hk-cards"></div>
-<div class="h-ans" id="hk-ans" aria-live="polite"><div><h3 id="hk-a1"></h3><p id="hk-a2"></p></div><div><h3 id="hk-a3"></h3><p id="hk-a4"></p></div><button class="h-btn" type="button" id="hk-a5">상담 신청하기</button></div>
+<div class="h-ans" id="hk-ans" aria-live="polite"><div><h3 id="hk-a1"></h3><p id="hk-a2"></p></div><div><h3 id="hk-a3"></h3><p id="hk-a4"></p></div><button class="h-btn" type="button" id="hk-a5">문의하기</button></div>
 </div></section>
 <section class="h-sec" id="hk-ba" style="padding-top:0"><div class="h-w">
 <div class="h-hd"><h2>동그라미를 옆으로 밀어 보세요</h2><p>같은 욕실이 이렇게 달라집니다.</p></div>
@@ -211,12 +238,12 @@
 <input class="h-rg" type="range" id="hk-rg"><div class="h-ends"><span id="hk-e0"></span><span id="hk-e1"></span></div>
 <div class="h-lab"><span>고칠 곳</span></div><div class="h-its" id="hk-its"></div></div>
 <div class="h-bill" id="hk-bill"><p>예상 금액 (예시)</p><strong class="h-sum" id="hk-sum" aria-live="polite"></strong><p id="hk-day"></p><dl id="hk-dl"></dl>
-<form id="hk-form" novalidate><label>이름<input id="hk-n" type="text" autocomplete="name" maxlength="20" placeholder="홍길동"></label><label>전화번호<input id="hk-t" type="tel" inputmode="tel" autocomplete="tel" maxlength="14" placeholder="010-0000-0000"></label><label>더 하고 싶은 말<textarea id="hk-m" maxlength="300" placeholder="예: 토요일에 전화 주세요"></textarea></label>
-<p class="h-err" id="hk-err" role="alert"></p><button class="h-btn" type="submit">이대로 상담 신청하기</button></form>
+<form id="hk-form" novalidate><h3>문의하기</h3><p class="h-fn">이름과 전화번호만 적으면 돼요. 예시 사이트라서 실제로 보내지지는 않습니다.</p><label>이름<input id="hk-n" type="text" autocomplete="name" maxlength="20" placeholder="홍길동"></label><label>전화번호<input id="hk-t" type="tel" inputmode="tel" autocomplete="tel" maxlength="14" placeholder="010-0000-0000"></label><label>더 하고 싶은 말<textarea id="hk-m" maxlength="300" placeholder="예: 토요일에 전화 주세요"></textarea></label>
+<p class="h-err" id="hk-err" role="alert"></p><button class="h-btn" type="submit">문의하기</button></form>
 <div class="h-done" id="hk-done" tabindex="-1"><h3>사장님은 이렇게 받아 봅니다</h3><p class="h-msg" id="hk-msg"></p><p>예시 사이트라서 실제로 보내지지는 않았고, 적은 내용도 저장하지 않았어요.</p><button class="h-btn" type="button" id="hk-back">다시 해 보기</button></div></div>
 </div></div></section>
 <section class="h-sec h-dark"><div class="h-w">
-<h2>왜 한칸에 맡기면 편할까요?</h2>
+<h2>왜 욕실주방 고치는집에 맡기면 편할까요?</h2>
 <div class="h-why"><img data-i="pink_light" alt="분홍 타일 벽에 둥근 거울과 나무 세면대가 있는 욕실 3D 그림" loading="lazy">
 <ul><li><h3>욕실 한 칸만 고쳐도 됩니다</h3><p>집을 비우거나 이사하지 않아도 돼요. 수도꼭지 하나도 맡을 수 있어요.</p></li><li><h3>항목마다 얼마인지 보여 드립니다</h3><p>타일 얼마, 변기 얼마. 하나씩 적어 드리니 빼고 싶은 것을 고를 수 있어요.</p></li><li><h3>날마다 할 일을 미리 알려 드립니다</h3><p>언제 시끄러운지, 언제부터 다시 쓸 수 있는지 달력처럼 확인하세요.</p></li></ul></div>
 <ol class="h-days"><li><b>1일</b><span>오래된 타일과 물건을 떼어 내요</span></li><li><b>2일</b><span>물이 새지 않게 방수를 해요</span></li><li><b>3일</b><span>고른 색으로 타일을 붙여요</span></li><li><b>4일</b><span>변기, 세면대, 샤워기를 달아요</span></li><li><b>5일</b><span>깨끗이 치우고 함께 확인해요</span></li></ol>
@@ -227,9 +254,9 @@
 <details><summary>화면에 나온 금액 그대로인가요?<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 8 7 7 7-7"/></svg></summary><p>어림잡은 금액이에요. 집에 가서 크기를 재고 벽 속을 확인한 뒤에 정확한 금액을 적어 드려요.</p></details>
 <details><summary>타일을 직접 보고 고를 수 있나요?<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 8 7 7 7-7"/></svg></summary><p>네. 화면에서 고른 색을 알려 주시면 비슷한 타일 조각을 가져가서 보여 드려요.</p></details>
 </div></section>
-<section class="h-end"><div class="h-w"><h2>어느 칸부터 고칠까요?</h2><p>크기와 고칠 곳만 고르면 예상 금액이 나와요.</p><a class="h-btn" href="#hk-est">예상 금액 보기</a></div></section>
-<footer class="h-foot"><div class="h-w"><p>한칸은 포트폴리오로 만든 예시 가게입니다. 가게 이름, 금액, 일정은 모두 예시예요.</p></div></footer>
-<div class="h-stick" id="hk-stick"><a href="#hk-est">예상 금액 <b id="hk-ss"></b><span class="h-go"><svg viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h16M12 4l7 7-7 7"/></svg></span></a></div>
+<section class="h-end"><div class="h-w"><h2>어느 칸부터 고칠까요?</h2><p>크기와 고칠 곳만 고르면 예상 금액이 나와요.</p><div class="h-two-btn"><a class="h-btn h-w1" href="#hk-form">문의하기</a><a class="h-btn h-w2" href="#hk-est">예상 금액 보기</a></div></div></section>
+<footer class="h-foot"><div class="h-w"><p>욕실주방 고치는집은 포트폴리오로 만든 예시 가게입니다. 가게 이름, 금액, 일정은 모두 예시예요.</p></div></footer>
+<div class="h-stick" id="hk-stick"><a class="h-sp" href="#hk-est">예상 금액 <b id="hk-ss"></b></a><a class="h-btn" href="#hk-form">문의하기</a></div>
 </div>
 <script>
 (()=>{
@@ -242,7 +269,8 @@ const fit=()=>{R.style.width=document.documentElement.clientWidth+'px';R.style.m
 const bar=()=>{let h=0;for(let e=document.elementFromPoint(innerWidth/2,innerHeight-4);e&&e!==document.body;e=e.parentElement){if(R.contains(e))break;if(getComputedStyle(e).position==='fixed'&&e.offsetHeight>20&&e.offsetHeight<220)h=e.offsetHeight}R.style.setProperty('--b',h+'px')};
 addEventListener('resize',()=>{fit();bar()});[0,800,2500].forEach(t=>setTimeout(bar,t));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,go=(e,b)=>e.scrollIntoView({behavior:calm?'auto':'smooth',block:b||'start'});
-R.addEventListener('click',e=>{const a=e.target.closest('a[href^="#hk"]');if(!a)return;e.preventDefault();go(document.getElementById(a.getAttribute('href').slice(1)))});
+R.addEventListener('click',e=>{const a=e.target.closest('a[href^="#hk"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href').slice(1);h==='hk-form'?askNow():go(document.getElementById(h))});
+const askNow=()=>{$('bill').classList.remove('on');go($('form'),'center');if(matchMedia('(pointer:fine)').matches)$('n').focus({preventScroll:true})};
 const press=(box,b)=>box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 
 const P=[
@@ -295,13 +323,14 @@ const ck='<i><svg viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.
 const setK=x=>{k=x;const c=K[k],r=$('rg');$('rl').textContent=c.l;r.min=c.min;r.max=c.max;r.step=c.step;r.value=c.v;$('e0').textContent=c.e[0];$('e1').textContent=c.e[1];$('its').innerHTML='';c.its.forEach((t,i)=>{const b=el('button');b.type='button';b.innerHTML=ck+t[0];b.setAttribute('aria-pressed',c.on[i]);b.onclick=()=>{c.on[i]=!c.on[i];b.setAttribute('aria-pressed',c.on[i]);calc()};$('its').append(b)});calc()};
 $('rg').oninput=e=>{K[k].v=+e.target.value;calc()};
 R.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{press(b.parentNode,b);setK(b.dataset.k)});setK('bath');paint();
+R.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{R.querySelector('[data-k='+b.dataset.go+']').click();go($('est'))});
 
 $('t').oninput=e=>{const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)};
 $('form').onsubmit=e=>{e.preventDefault();const n=$('n').value.trim(),t=$('t').value.replace(/\D/g,'');if(!n){$('err').textContent='이름을 적어 주세요.';return $('n').focus()}if(!/^0\d{8,10}$/.test(t)){$('err').textContent='전화번호를 다시 확인해 주세요.';return $('t').focus()}$('err').textContent='';
 const c=K[k],L=c.its.filter((x,i)=>c.on[i]).map(x=>x[0]);$('msg').textContent=[n+' 님, '+$('t').value,(k==='bath'?'욕실 ':'주방 싱크대 ')+$('rv').textContent,'고칠 곳: '+(L.length===c.its.length?'전부':L.join(', ')||'아직 못 정함'),k==='bath'?'타일: 벽 '+$('wn').textContent+', 바닥 '+$('fn').textContent:'',total?'예상 금액: '+total:'',$('m').value.trim()?'하고 싶은 말: '+$('m').value.trim():''].filter(Boolean).join('\n');$('bill').classList.add('on');$('done').focus({preventScroll:true});go($('bill'),innerWidth>991?'start':'center')};
 $('back').onclick=()=>$('bill').classList.remove('on');
 
-const hero=R.querySelector('.h-hero');let a=true,b=false,z=false;const st=()=>$('stick').classList.toggle('on',!a&&!b&&!z);
-new IntersectionObserver(e=>{a=e[0].isIntersecting;st()}).observe(hero);new IntersectionObserver(e=>{b=e[0].isIntersecting;st()}).observe($('est'));new IntersectionObserver(e=>{z=e[0].isIntersecting;st()}).observe(R.querySelector('.h-end'));
+const hero=$('first');let a=true,b=false,z=false;const st=()=>$('stick').classList.toggle('on',!a&&!b&&!z);
+new IntersectionObserver(e=>{a=e[0].isIntersecting;st()}).observe(hero);new IntersectionObserver(e=>{b=e[0].isIntersecting;st()}).observe($('bill'));new IntersectionObserver(e=>{z=e[0].isIntersecting;st()}).observe(R.querySelector('.h-end'));
 })();
 </script>
