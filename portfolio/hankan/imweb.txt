@@ -269,7 +269,7 @@ const fit=()=>{R.style.width=document.documentElement.clientWidth+'px';R.style.m
 const bar=()=>{let h=0;for(let e=document.elementFromPoint(innerWidth/2,innerHeight-4);e&&e!==document.body;e=e.parentElement){if(R.contains(e))break;if(getComputedStyle(e).position==='fixed'&&e.offsetHeight>20&&e.offsetHeight<220)h=e.offsetHeight}R.style.setProperty('--b',h+'px')};
 addEventListener('resize',()=>{fit();bar()});[0,800,2500].forEach(t=>setTimeout(bar,t));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,go=(e,b)=>e.scrollIntoView({behavior:calm?'auto':'smooth',block:b||'start'});
-R.addEventListener('click',e=>{const a=e.target.closest('a[href^="#hk"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href').slice(1);h==='hk-form'?askNow():go(document.getElementById(h))});
+R.addEventListener('click',e=>{const a=e.target.closest('a[href^="#hk"]');if(!a)return;e.preventDefault();e.stopPropagation();const h=a.getAttribute('href').slice(1);h==='hk-form'?askNow():go(document.getElementById(h))},true);
 const askNow=()=>{$('bill').classList.remove('on');go($('form'),'center');if(matchMedia('(pointer:fine)').matches)$('n').focus({preventScroll:true})};
 const press=(box,b)=>box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 
