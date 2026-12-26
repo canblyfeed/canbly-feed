@@ -1,0 +1,6 @@
+{
+ "note": "사장님이 직접 발행한 글 기록. date는 원고 폴더(blog/<date>) 날짜",
+ "posts": [
+  {"date": "2026-12-25", "published": "2026-12-26", "url": "https://blog.naver.com/kimteam_/224531802125", "edited": true}
+ ]
+}
