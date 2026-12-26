@@ -332,13 +332,6 @@ def add_image(page, fr, path):
     to_end(page, fr)
 
 
-def _has_link(comp):
-    try:
-        return comp.locator('a[href], [class*="image-link"], [class*="se-link"]').count() > 0
-    except Exception:
-        return False
-
-
 def dump_buttons(fr, tag):
     """링크 버튼을 못 찾았을 때, 지금 화면의 버튼 목록을 로그에 남긴다(다음에 선택자를 고치기 위한 기록)"""
     try:
@@ -351,56 +344,65 @@ def dump_buttons(fr, tag):
         log('버튼 목록을 읽지 못함', repr(e))
 
 
-def set_image_link(page, fr, link):
-    """방금 넣은 이미지(맨 아래 이미지)를 눌러 선택하고, 이미지 링크 입력창에 주소를 넣는다.
-    성공하면 True. 못 하면 False (호출한 쪽이 본문에 링크 한 줄을 대신 넣는다)"""
-    # 링크 입력창을 못 찾으면 창이 열린 채 남아 다음 사진 업로드가 막힌다(2026-12-22).
-    # 선택자를 고치기 전까지는 창을 열지 않고 링크 한 줄로 넣는다.
-    return False
-    comp = fr.locator('.se-component.se-image').last
-    try:
-        comp.scroll_into_view_if_needed(timeout=3000)
+LINK_BTN = 'button[data-name="image-link"]'                 # 사진을 고르면 나오는 [링크]
+LINK_INPUT = 'input.se-custom-layer-link-input'
+LINK_APPLY = 'button.se-custom-layer-link-apply-button'
+
+
+def open_link_layer(fr, comp):
+    """사진을 골라 링크 입력창을 연다. 입력칸을 돌려준다"""
+    comp.scroll_into_view_if_needed(timeout=5000)
+    box = fr.locator(LINK_INPUT).last
+    if not (box.count() and box.is_visible()):
         comp.locator('img').first.click(timeout=5000)
         time.sleep(0.8)
-        btn_sels = [
-            '.se-image-toolbar button[data-name="link"]',
-            'button.se-image-link-toolbar-button',
-            'button.se-object-link-toolbar-button',
-            '.se-property-toolbar button[data-name="link"]',
-            '.se-property-toolbar button:has-text("링크")',
-            '.se-contextual-toolbar button:has-text("링크")',
-            '.se-image-toolbar button:has-text("링크")',
-        ]
-        clicked = False
-        for sel in btn_sels:
-            loc = fr.locator(sel)
-            if loc.count() and loc.first.is_visible():
-                loc.first.click()
-                clicked = True
-                break
-        if not clicked:
-            dump_buttons(fr, '이미지 선택 후')
-            return False
-        time.sleep(0.8)
-        box = fr.locator('.se-popup-link input[type="text"], .se-link-popup input[type="text"], '
-                         '.se-popup-layer input[type="text"], .se-popup input[type="text"], input.se-popup-input').first
+        fr.locator(LINK_BTN).first.click(timeout=5000)
+    box.wait_for(state='visible', timeout=5000)
+    return box
+
+
+def close_link_layer(page, fr):
+    """링크 입력창을 닫는다. 열린 채로 두면 다음 사진을 넣을 수 없다(2026-12-22)"""
+    box = fr.locator(LINK_INPUT).last
+    for how in ('버튼', 'Escape', '본문'):
+        try:
+            if not (box.count() and box.is_visible()):
+                return True
+            if how == '버튼':
+                fr.locator(LINK_BTN).first.click(timeout=3000)
+            elif how == 'Escape':
+                page.keyboard.press('Escape')
+            else:
+                to_end(page, fr)
+        except Exception:
+            pass
+        time.sleep(0.5)
+    return not (box.count() and box.is_visible())
+
+
+def set_image_link(page, fr, link):
+    """방금 넣은 사진(맨 아래 사진)에 링크를 걸고, 입력창을 다시 열어 주소가 남아 있는지 확인한다.
+    성공하면 True. 못 하면 False (호출한 쪽이 본문에 링크 한 줄을 대신 넣는다)"""
+    comp = fr.locator('.se-component.se-image').last
+    ok = False
+    try:
+        box = open_link_layer(fr, comp)
         box.fill(link, timeout=5000)
-        time.sleep(0.3)
-        ok = fr.locator('.se-popup-button-confirm, .se-popup-link button:has-text("확인"), '
-                        '.se-popup button:has-text("확인"), .se-popup-layer button:has-text("확인")').first
-        if ok.count():
-            ok.click()
-        else:
-            page.keyboard.press('Enter')
+        fr.locator(LINK_APPLY).last.click(timeout=5000)
         time.sleep(1.0)
-        if _has_link(comp):
-            return True
-        dump_buttons(fr, '링크 입력 후 확인 실패')
-        return False
+        close_link_layer(page, fr)
+        to_end(page, fr)
+        time.sleep(0.5)
+        saved = open_link_layer(fr, comp).input_value(timeout=3000)
+        ok = saved.strip().rstrip('/') == link.rstrip('/')
+        if not ok:
+            log('이미지 링크 확인 실패. 남아 있는 주소:', repr(saved[:100]))
     except Exception as e:
         log('이미지 링크 걸기 실패:', repr(e))
-        dump_buttons(fr, '예외')
-        return False
+        dump_buttons(fr, '이미지 링크')
+    if not close_link_layer(page, fr):
+        log('경고: 링크 입력창이 닫히지 않았습니다')
+    return ok
 
 
 def last_is_text_after(fr, comp):
