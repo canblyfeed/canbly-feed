@@ -69,6 +69,7 @@
 #hk .h-ctl{padding:36px 32px;display:flex;flex-direction:column;gap:28px}
 #hk .h-ctl legend,#hk .h-lab{display:flex;justify-content:space-between;width:100%;margin:0 0 12px;padding:0;border:0;font-size:17px;font-weight:700;color:var(--ink);line-height:1.5}
 #hk .h-ctl legend b,#hk .h-lab b{color:var(--gd);font-weight:700}
+#hk .h-lab label,#hk .h-lab span{display:block;width:auto;flex:1}#hk .h-lab b,#hk .h-ctl legend b{flex:none;white-space:nowrap}
 #hk .h-sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 #hk .h-sw.h-two{grid-template-columns:1fr 1fr}
 #hk .h-sw button{height:76px;border-radius:12px;background-color:var(--c)!important;background-image:linear-gradient(var(--m) 2px,transparent 2px),linear-gradient(90deg,var(--m) 2px,transparent 2px)!important;background-size:18px 38px!important;background-position:-1px -1px!important;border:1px solid rgba(19,35,30,.18)!important}
