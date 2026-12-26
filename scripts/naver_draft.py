@@ -264,6 +264,7 @@ def check_order(fr, blocks):
     bad = order_problems(blocks, comps)
     if bad:
         log('경고: 순서가 다르거나 빠진 곳:', ' / '.join(bad))
+        log('편집기에 들어간 순서:', ' | '.join(k + ':' + norm(t)[:60] for k, t in comps))
         notify('임시저장 글의 순서를 확인해 주세요: ' + bad[0])
     else:
         log('글 순서 확인: 인용구·글·사진이 원래 순서대로 들어감')
@@ -443,7 +444,14 @@ def add_quote(page, fr, text, cite=''):
         q.locator('.se-cite .se-text-paragraph').first.click()
         page.keyboard.type(cite, delay=10)
     time.sleep(0.5)
-    # 인용구 밖(뒤 문단)으로 나가기
+    # 인용구 밖으로 나가기. 새 인용구 뒤에는 문단이 없어서, 그냥 붙여넣으면 다음 글의 첫 줄이
+    # 인용구 안에 들어간다(2026-12-26). 본문 맨 아래 버튼을 눌러 새 문단을 만든다
+    if not last_is_text_after(fr, q):
+        try:
+            fr.locator('.se-canvas-bottom button, button.se-canvas-bottom-button').first.click(timeout=5000)
+            time.sleep(0.5)
+        except Exception as e:
+            log('본문 아래 버튼을 누르지 못함', repr(e))
     if not last_is_text_after(fr, q):
         q.locator('.se-text-paragraph').last.click()
         page.keyboard.press('End')
@@ -453,7 +461,8 @@ def add_quote(page, fr, text, cite=''):
             if last_is_text_after(fr, q):
                 break
         else:
-            return      # 이때는 아직 뒤 문단이 안 보일 수 있다. 순서는 다 넣은 뒤 check_order가 확인한다
+            log('경고: 인용구 뒤에 새 문단을 만들지 못했습니다')
+            return      # 순서가 틀어졌는지는 본문을 다 넣은 뒤 check_order가 확인한다
     to_end(page, fr)
 
 
