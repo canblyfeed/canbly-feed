@@ -59,7 +59,11 @@ def download(date):
     for b in post['blocks']:
         if b['t'] == 'img':
             p = os.path.join(d, b['file'])
-            urllib.request.urlretrieve(RAW.format(date=date, name=b['file']), p)
+            # 제한 시간이 없으면 맥이 잠들었다 깬 뒤 응답을 끝없이 기다린다(2026-12-25)
+            with urllib.request.urlopen(RAW.format(date=date, name=b['file']), timeout=30) as r:
+                data = r.read()
+            with open(p, 'wb') as f:
+                f.write(data)
     return post, d
 
 
