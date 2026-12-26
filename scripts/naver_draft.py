@@ -10,7 +10,7 @@
 
 설정: 같은 폴더의 config.json  {"blog_id": "네이버 블로그 아이디"}
 """
-import argparse, datetime, json, os, subprocess, sys, time, urllib.error, urllib.request
+import argparse, datetime, html, json, os, re, subprocess, sys, time, urllib.error, urllib.request
 
 from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 
@@ -112,7 +112,7 @@ def wait_popups(fr, seconds=8):
 
 
 def norm(s):
-    return ''.join(s.split())
+    return ''.join(s.replace('\u200b', '').replace('\ufeff', '').split())     # 편집기가 넣는 보이지 않는 글자도 뺀다
 
 
 def draft_titles_text(fr):
@@ -200,7 +200,6 @@ def paste_html(page, fr, html):
       return ev.defaultPrevented;
     }""", html)
     if not ok:  # 편집기가 붙여넣기를 받지 않으면 글자만 직접 입력
-        import re
         txt = re.sub(r'<br\s*/?>', '\n', html)
         txt = re.sub(r'</p>', '\n', txt)
         txt = re.sub(r'<[^>]+>', '', txt)
@@ -208,6 +207,66 @@ def paste_html(page, fr, html):
             page.keyboard.type(line)
             page.keyboard.press('Enter')
     time.sleep(0.8)
+
+
+def paste_link(page, fr, html):
+    """링크가 든 글을 넣고, 네이버가 뒤늦게 끼워 넣는 링크 카드를 기다린다. 카드가 생기면 True"""
+    cards = fr.locator('.se-component.se-oglink').count()
+    paste_html(page, fr, html)
+    for _ in range(20):
+        if fr.locator('.se-component.se-oglink').count() > cards:
+            time.sleep(1.0)
+            return True
+        time.sleep(0.5)
+    return False
+
+
+def link_follows(blocks, i):
+    """i번째 이미지 바로 다음 글에 같은 링크가 있으면 True (카드가 두 번 나오지 않게)"""
+    nxt = blocks[i + 1] if i + 1 < len(blocks) else {}
+    return nxt.get('t') == 'text' and blocks[i]['link'] in nxt.get('html', '')
+
+
+def order_problems(blocks, comps):
+    """넣으려던 순서(blocks)와 편집기에 실제로 들어간 것(comps: [종류, 글자])을 견주어 다른 곳을 돌려준다"""
+    problems, pos = [], 0       # pos = 다음 블록을 찾기 시작할 편집기 칸
+    for b in blocks:
+        if b['t'] == 'img':
+            kind, want, name = 'img', '', b['file']
+        elif b['t'] == 'quote':
+            kind, want, name = 'quote', norm(b['text']), b['text'].replace('\n', ' ')
+        else:
+            lines = [norm(html.unescape(re.sub(r'<[^>]+>', '', x))) for x in re.split(r'<br\s*/?>|</p>', b['html'])]
+            lines = [x for x in lines if x]
+            if not lines:
+                continue
+            kind, want, name = 'text', lines[0], lines[0][:25]
+        for j in range(pos, len(comps)):
+            if comps[j][0] == kind and want in norm(comps[j][1]):
+                # 글은 한 칸에 이어 붙을 수 있어 같은 칸부터 다시 찾는다
+                pos = j if kind == 'text' else j + 1
+                break
+        else:
+            problems.append(name)
+    return problems
+
+
+def check_order(fr, blocks):
+    """본문을 다 넣은 뒤, 인용구·글·사진이 원래 순서대로 들어갔는지 확인해 기록한다"""
+    try:
+        comps = fr.evaluate("""() => [...document.querySelectorAll('.se-component')]
+          .filter(e => !e.parentElement.closest('.se-component') && !e.classList.contains('se-documentTitle'))
+          .map(e => [e.classList.contains('se-image') ? 'img' : e.classList.contains('se-quotation') ? 'quote'
+                     : e.classList.contains('se-text') ? 'text' : 'other', e.innerText || ''])""")
+    except Exception as e:
+        log('글 순서를 확인하지 못함', repr(e))
+        return
+    bad = order_problems(blocks, comps)
+    if bad:
+        log('경고: 순서가 다르거나 빠진 곳:', ' / '.join(bad))
+        notify('임시저장 글의 순서를 확인해 주세요: ' + bad[0])
+    else:
+        log('글 순서 확인: 인용구·글·사진이 원래 순서대로 들어감')
 
 
 def to_end(page, fr):
@@ -392,8 +451,7 @@ def add_quote(page, fr, text, cite=''):
             if last_is_text_after(fr, q):
                 break
         else:
-            log('경고: 인용구 뒤 문단을 찾지 못했습니다. 임시저장 글에서 순서를 확인해 주세요')
-            return
+            return      # 이때는 아직 뒤 문단이 안 보일 수 있다. 순서는 다 넣은 뒤 check_order가 확인한다
     to_end(page, fr)
 
 
@@ -416,31 +474,34 @@ def write_draft(date, watch=False):
         page.keyboard.type(post['title'], delay=20)
         # 본문
         fr.locator('.se-component.se-text .se-text-paragraph').first.click()
-        for b in post['blocks']:
+        for i, b in enumerate(post['blocks']):
             if b['t'] == 'text':
-                paste_html(page, fr, b['html'])
+                if re.search(r'https?://\S+?</p>\s*$', b['html']):
+                    # 링크로 끝나는 글. 카드가 생긴 뒤 넘어가야 해시태그가 주소에 붙지 않는다
+                    if paste_link(page, fr, b['html']):
+                        to_end(page, fr)
+                    else:
+                        page.keyboard.press('Enter')
+                else:
+                    paste_html(page, fr, b['html'])
             elif b['t'] == 'img':
                 add_image(page, fr, os.path.join(d, b['file']))
                 if b.get('link'):
                     if set_image_link(page, fr, b['link']):
                         log('이미지 링크 걸림:', b['file'], b['link'])
+                    elif link_follows(post['blocks'], i):
+                        log('이미지 링크 대신 바로 뒤 글의 같은 링크를 씀:', b['file'])
                     else:
                         # 이미지에 링크를 못 걸면 바로 아래에 링크 한 줄을 넣어 둔다(링크는 살린다)
                         log('경고: 이미지 링크를 걸지 못해 링크 한 줄로 대신 넣음:', b['file'])
                         to_end(page, fr)
-                        cards = fr.locator('.se-component.se-oglink').count()
-                        paste_html(page, fr, '<p>' + b['link'] + '</p>')
-                        # 네이버가 링크 카드를 뒤늦게 끼워 넣으므로 끝난 뒤 다음으로 넘어간다
-                        for _ in range(20):
-                            if fr.locator('.se-component.se-oglink').count() > cards:
-                                break
-                            time.sleep(0.5)
-                        time.sleep(1.0)
+                        paste_link(page, fr, '<p>' + b['link'] + '</p>')
                     to_end(page, fr)
             elif b['t'] == 'quote':
                 add_quote(page, fr, b['text'], b.get('cite', ''))
         if post.get('tags'):
             paste_html(page, fr, '<p>' + ' '.join('#' + t for t in post['tags']) + '</p>')
+        check_order(fr, post['blocks'])
         os.makedirs(LOGS, exist_ok=True)
         shot = os.path.join(LOGS, f'{date}_before_save.png')
         page.screenshot(path=shot, full_page=False)
