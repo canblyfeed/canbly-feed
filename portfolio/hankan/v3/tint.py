@@ -26,10 +26,7 @@ floor=mask(
 a=np.asarray(im,dtype=np.float32)/255;
 warm=np.asarray(Image.fromarray((((a[...,0]-a[...,2])>.15)*255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.8)),dtype=np.float32)[...,None]/255
 warm[:, 300:]=0;wall=wall*(1-warm);L=(a@np.array([.3,.59,.11],dtype=np.float32))[...,None]
-W_={'white':None,'green':(.17,.41,.33),'blue':(.52,.68,.77),'pink':(.86,.68,.63),'gray':(.54,.54,.525)}
 def save(c,m,n):Image.fromarray((np.concatenate([np.clip(np.broadcast_to(c,a.shape),0,1),m],2)*255).astype(np.uint8)).save(f'{O}/{n}.png')
-for w,t in W_.items():
-    if not t:continue
-    # 줄눈은 그대로 어둡게, 빛이 닿은 곳은 하얗게 남긴다
-    c=np.clip(L/.78,0,1.25)*np.array(t,dtype=np.float32);hi=np.clip((L-.86)/.14,0,1)**1.3*.55;save(c*(1-hi)+hi*.96,wall,'w_'+w)
+# 벽 타일은 밝기만 담는다. 색은 page3.html의 tint()가 고른 색으로 칠한다.
+save(L,wall,'w')
 save(np.clip(.70+(L-.17)*1.25,0,1)*np.array([1,.975,.93],dtype=np.float32),floor,'f_light')
