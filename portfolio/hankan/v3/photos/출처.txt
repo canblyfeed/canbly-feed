@@ -1,0 +1,8 @@
+모두 Unsplash 무료 사진 (Unsplash 라이선스: 상업용 사용 가능, 출처 표기 의무 없음, 사진 자체를 되파는 것은 금지)
+hero.jpg    images.unsplash.com/photo-1620626011761-996317b8d101
+old.png     images.unsplash.com/photo-1650315534102-3ca1e51d41c5 (잘라 씀)
+new.jpg     images.unsplash.com/photo-1668910234725-67cf73dc3add
+tile.jpg    images.unsplash.com/photo-1629078691412-ffc8e1bcfaf6 (타일 색만 바꿔 씀)
+drip.jpg    images.unsplash.com/photo-1542855368-ca6ea825bca2
+basin.jpg   images.unsplash.com/photo-1595428774862-a79ab68dbabb
+kitchen.jpg images.unsplash.com/photo-1722152251032-313e352f76e4
