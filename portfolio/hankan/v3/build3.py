@@ -6,7 +6,7 @@ T,A=sys.argv[1:3];H=os.path.dirname(os.path.abspath(__file__));B=os.path.dirname
 def put(k,im,w,q):
     im=im.resize((w,round(im.height*w/im.width)),Image.LANCZOS) if w else im;f=io.BytesIO();im.save(f,'WEBP',quality=q,method=6);b=f.getvalue();open(f'{out}/img/{k}.webp','wb').write(b);M[k]='data:image/webp;base64,'+re.sub('//','/%2F',base64.b64encode(b).decode())
 op=lambda p:Image.open(p).convert('RGB')
-put('hero',op(P+'hero.jpg'),1480,80);put('old',op(P+'old.png'),1600,72);put('new',op(P+'new.jpg'),1600,76);put('drip',op(P+'drip.jpg'),1300,78)
+put('hero',op(P+'hero.jpg'),1480,80);put('old',op(P+'old.png'),1600,72);put('new',op(P+'new.jpg'),1600,76);put('why',op(P+'why.jpg'),1300,78)
 put('basin',op(P+'basin.jpg'),480,78);put('kitchen',op(P+'kitchen.jpg'),480,78);put('base',op(P+'tile.jpg'),1500,78)
 for n in 'w_green w_blue w_pink w_gray f_light'.split():put(n,Image.open(f'{T}/{n}.png'),1500,68)
 for n in 'tile drain fan toilet tub faucet sink shelf'.split():
