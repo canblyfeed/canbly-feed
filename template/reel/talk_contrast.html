@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><link rel="stylesheet" href="talk.css"><body><div class="f" id="F"></div><script src="talk.js"></script><script>
+// AI로 만든 사이트 90개 모두 글자 대비가 부족한 곳이 있었다. 페이지는 흐린 글자를 보여 주려고 그린 예시다
+const O='#c2552d',V='#0B7A68';
+const mix=(a,b,p)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),x=h(a),y=h(b);return `rgb(${x.map((v,i)=>Math.round(L(v,y[i],p))).join()})`};
+const note=(s,col='#5d636c',y=1410)=>`<div class="ex" style="left:0;width:1080px;top:${y}px;text-align:center;color:${col};font-size:32px">${s}</div>`;
+const ring=(x,y,w,h,p)=>p<=0?'':`<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border:9px solid ${O};border-radius:24px;opacity:${C(p*3)};transform:scale(${L(1.12,1,E(p))})"></div>`;
+// q 0: 설명글과 버튼 글자가 흐림, 1: 또렷함
+const page=(q,a=0,b=0)=>`<div class="im" style="left:0;top:0;width:780px;height:380px;border-radius:0"><img src="../../${S[0].photos[0]}" style="left:0;width:100%"></div>`
+ +`<div class="t" style="left:50px;top:420px;width:680px;font-size:76px;color:${S[0].colors.ink}">${S[0].t}</div>`
+ +`<div style="left:50px;top:640px;width:690px;font-size:42px;line-height:1.45;font-weight:500;color:${mix('#dde2e6','#3d4650',q)}">객실마다 수영장이 있고,<br>입실은 오후 3시부터입니다</div>`
+ +`<div class="b" style="left:50px;top:796px;width:330px;height:100px;font-size:46px;background:${mix('#cfe3ea',S[0].colors.accent,q)};color:${mix('#e9f3f6','#ffffff',q)}">${S[0].b}</div>`
+ +ring(30,626,600,146,a)+ring(34,780,362,132,b);
+const frame=(h,o='')=>card(h,`background:#fff;border:8px solid ${K};${o}`);
+const One=t=>bg(Y)+frame(page(0),`transform:scale(${L(.95,1,E(P(t,0,.5)))})`)+line(t,-1,'이 글자, 보이세요?')+note('설명을 위해 만든 예시 화면','#5a4708');
+// 사이트 90개: 10칸 x 9줄
+const Grid=t=>{const red=P(t,c.all,1.1);let h='',hit=0;for(let i=0;i<90;i++){const x=i%10,y=Math.floor(i/10),u=E(P(t,c.grid+i*.011,.3)),k=red*1.25*18>x+y;hit+=k;
+  h+=`<div style="left:${95+x*90}px;top:${660+y*80}px;width:76px;height:66px;border-radius:10px;opacity:${u};transform:scale(${L(.6,1,u)});background:${k?O:'#e3e7ea'}"><div style="position:absolute;left:10px;top:12px;width:42px;height:10px;border-radius:5px;background:${k?W:'#aeb6be'}"></div><div style="position:absolute;left:10px;top:30px;width:56px;height:7px;border-radius:4px;background:${k?'#e79f82':'#cdd3d9'}"></div><div style="position:absolute;left:10px;top:43px;width:34px;height:7px;border-radius:4px;background:${k?'#e79f82':'#cdd3d9'}"></div></div>`}
+ const n=t<c.all?Math.floor(C((t-c.grid)/1.2)*90):hit;
+ return bg(W)+h+`<div style="left:0;width:1080px;top:462px;text-align:center;font-size:150px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:${t<c.all?K:O}">${t<c.all?n+'개':n+' / 90'}</div>`
+ +line(t,t<c.all?c.grid:c.all,t<c.all?'AI로 만든 웹사이트':'전부 흐린 글자')+note(R.source_label,undefined,396)};
+const Where=t=>bg(W)+frame(page(0,P(t,c.spot,.4),P(t,c.spot+.75,.4)),`transform:translateX(${(1-E(P(t,c.where,.5)))*1000}px)`)+line(t,c.where,'설명글과 버튼')+note('설명을 위해 만든 예시 화면');
+const Fix=t=>{const q=M(P(t,c.fix,.8)),u=E(P(t,c.ask+.5,.45));
+ return bg(W)+frame(page(q))+`<div style="left:140px;top:1240px;width:800px;height:130px;border-radius:34px;background:${O};color:#fff;font-size:44px;font-weight:700;display:flex;align-items:center;justify-content:center;opacity:${u*(1-P(t,c.fix+.9,.4))};transform:translateY(${(1-u)*60}px);box-shadow:0 20px 50px rgba(0,0,0,.3)">글자 대비를 검사해서 고쳐 주세요</div>`
+ +line(t,t<c.fix?c.ask:c.fix,t<c.fix?'다 만든 뒤에':'이제 보입니다')+note('설명을 위해 만든 예시 화면')};
+const Drop=t=>{const [a,b]=R.rate,h=v=>v/a*560,p=E(P(t,c.drop+.1,.6)),q=E(P(t,c.down,.7)),bar=(x,v,p,col,name)=>`<div style="left:${x}px;top:${1290-h(v)*p}px;width:300px;height:${h(v)*p}px;border-radius:20px 20px 0 0;background:${col}"></div><div style="left:${x-60}px;width:420px;top:${1290-h(v)*p-140}px;text-align:center;font-size:104px;font-weight:800;color:${col};opacity:${C(p*2)}">${(v*p).toFixed(1)}%</div><div style="left:${x-60}px;width:420px;top:1312px;text-align:center;font-size:50px;font-weight:800;color:${K}">${name}</div>`;
+ return bg(W)+bar(180,a,p,'#8b939b','그냥')+bar(600,b,q,V,'검사 붙임')+line(t,c.drop,'검사를 붙였더니')+note('글자 대비가 부족한 요소의 비율 · '+R.source_label,undefined,396)};
+FILM=t=>t<c.grid?One(t):t<c.where?Grid(t):t<c.ask?Where(t):t<c.drop?Fix(t):Drop(t);
+</script></body></html>
