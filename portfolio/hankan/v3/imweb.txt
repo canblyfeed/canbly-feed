@@ -39,7 +39,10 @@
 #hk .h-rep .h-ic{--s:104px}#hk .h-rep h2{font-size:22px;line-height:1.35;letter-spacing:-.01em}#hk .h-rep p{margin-top:4px;font-size:16px;line-height:1.55;color:var(--sub)}
 #hk .h-rep dl{display:flex;flex-wrap:wrap;gap:2px 22px;margin-top:10px}#hk .h-rep dl div{display:flex;gap:7px;font-size:16px}#hk .h-rep dt{color:var(--sub)}#hk .h-rep dd{margin:0;font-weight:700;color:var(--gd)}
 #hk .h-rb{display:grid;justify-items:center;gap:2px}#hk .h-rb a{display:flex;align-items:center;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
-#hk .h-room{aspect-ratio:3/2}
+#hk .h-room{position:relative;aspect-ratio:3/2;border-radius:12px;overflow:hidden}
+#hk .h-room canvas{position:absolute;inset:0;width:100%;height:100%}
+#hk .h-cap{position:absolute;left:14px;top:14px;padding:5px 12px;border-radius:4px;background:rgba(19,35,30,.86);color:#fff;font-size:15px;font-weight:600}#hk .h-cap.on{background:var(--g)}
+#hk .h-stop{position:absolute;right:8px;top:8px;width:44px;height:44px;display:grid;place-items:center}#hk .h-stop svg{width:32px;height:32px;padding:9px;border-radius:50%;background:rgba(19,35,30,.7);fill:#fff}
 #hk .h-room img{width:100%;height:100%;object-fit:cover;border-radius:12px}
 #hk .h-side{display:flex;flex-direction:column;align-items:center;padding:20px 8px!important;border-radius:24px;text-align:center!important;font-size:17px;line-height:1.55;text-wrap:balance;transition:background-color .15s}
 #hk .h-side img{width:168px;height:126px;object-fit:cover;border-radius:8px}#hk .h-side b{margin-top:12px;font-size:28px;font-weight:800;line-height:1.4}
@@ -63,7 +66,7 @@
 #hk label{margin:0;font-weight:inherit;color:inherit}
 #hk .h-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 #hk .h-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;height:100%;padding:24px 12px 26px!important;border-radius:12px;background:var(--pale)!important;text-align:center!important;font-weight:700!important;font-size:19px!important;line-height:1.4;transition:background-color .15s}
-#hk .h-ic{--s:132px;display:block;width:var(--s);height:var(--s);background-size:calc(24*var(--s)) var(--s);background-repeat:no-repeat;background-position:calc(-1*var(--k)*var(--s)) 0}#hk .on .h-ic{animation:hk-ic var(--d) steps(24) var(--w) infinite}@keyframes hk-ic{from{background-position:0 0}to{background-position:calc(-24*var(--s)) 0}}
+#hk .h-ic{--s:132px;display:block;width:var(--s);height:var(--s);background-size:calc(24*var(--s)) var(--s);background-repeat:no-repeat;background-position:calc(-1*var(--k)*var(--s)) 0}#hk.still .h-ic{animation-play-state:paused!important}#hk .on .h-ic{animation:hk-ic var(--d) steps(24) var(--w) infinite}@keyframes hk-ic{from{background-position:0 0}to{background-position:calc(-24*var(--s)) 0}}
 #hk .h-card small{margin-top:2px;color:var(--sub);font-size:16px;font-weight:500}#hk .h-card[aria-pressed=true] small{color:#fff}
 #hk .h-card[aria-pressed=true]{background:var(--g)!important;color:#fff!important}
 #hk .h-ans{display:grid;grid-template-columns:1fr 1fr auto;gap:40px;align-items:center;margin-top:16px;padding:32px 36px;border-radius:12px;background:var(--g);color:#fff;scroll-margin:90px}
@@ -143,9 +146,9 @@
 #hk .h-why li p{margin-top:6px;color:#c3d3cd}
 #hk .h-days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:88px}
 #hk .h-days li{padding:24px 22px 28px;background:#1d3a31;min-height:172px}
-#hk .h-days li:first-child{border-radius:24px 0 0 24px}#hk .h-days li:last-child{border-radius:0 24px 24px 0;background:var(--g)}
+#hk .h-days li:first-child{border-radius:24px 0 0 24px}#hk .h-days li:last-child{border-radius:0 24px 24px 0}#hk .h-days li{transition:background-color .4s}#hk .h-days li.now{background:var(--g)}#hk .h-days li.now span{color:#fff}
 #hk .h-days b{display:block;font-size:20px;font-weight:700;margin-bottom:8px}
-#hk .h-days span{display:block;color:#d5e5df;font-size:16px;line-height:1.55;text-wrap:balance}#hk .h-days li:last-child span{color:#fff}
+#hk .h-days span{display:block;color:#d5e5df;font-size:16px;line-height:1.55;text-wrap:balance}
 #hk .h-faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px}
 #hk .h-faq dt{font-size:20px;font-weight:700}
 #hk .h-faq dd{margin:4px 0 32px!important;color:var(--sub)}#hk .h-faq dd:last-child{margin-bottom:0!important}
@@ -200,7 +203,7 @@
 <div class="h-two-btn" id="hk-first"><a class="h-btn h-w1" href="#hk-form">문의하기</a><a class="h-btn h-w2" href="#hk-est">예상 금액 보기</a></div>
 <div class="h-stage">
 <button class="h-side" type="button" data-go="bath"><img data-i="basin" alt=""><b>욕실</b><span>타일, 변기, 욕조, 세면대, 환풍기를 고쳐요</span><em>욕실 금액 보기</em></button>
-<div class="h-mid"><div class="h-pic"><div class="h-room"><img data-i="hero" alt="하얀 욕조와 세면대, 초록 화분이 있는 밝은 욕실 사진"></div>
+<div class="h-mid"><div class="h-pic"><div class="h-room"><img data-i="hero" alt="하얀 욕조와 세면대, 초록 화분이 있는 밝은 욕실 사진"><canvas id="hk-flip" width="1480" height="987" aria-hidden="true"></canvas><span class="h-cap" id="hk-cap" hidden></span><button class="h-stop" type="button" id="hk-stop" aria-label="움직임 멈추기" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path id="hk-sp" d="M2 1h3.4v12H2zM8.6 1H12v12H8.6z"/></svg></button></div>
 <form class="h-ask" id="hk-ask"><p><label for="hk-q">어디가 불편하세요?</label></p>
 <div class="h-box"><input id="hk-q" type="text" autocomplete="off" maxlength="80" placeholder="타일이 깨졌어요"><button class="h-go" type="submit" aria-label="찾아보기"><svg viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19V3M4 10l7-7 7 7"/></svg></button></div></form></div>
 <div class="h-rep" id="hk-rep" aria-live="polite" hidden><span class="h-ic" id="hk-r0"></span><div class="h-rt"><h2 id="hk-r1"></h2><p id="hk-r2"></p><dl id="hk-r3"></dl></div><div class="h-rb"><button class="h-btn" type="button" id="hk-r4">이대로 문의하기</button><a href="#hk-find">다른 곳도 보기</a></div></div></div>
@@ -247,7 +250,7 @@
 <h2>왜 욕실주방 고치는집에 맡기면 편할까요?</h2>
 <div class="h-why"><img data-i="why" alt="하얀 세면대 두 개와 유리 샤워칸이 있는 밝은 욕실 사진">
 <ul><li><h3>욕실 한 칸만 고쳐도 됩니다</h3><p>집을 비우거나 이사하지 않아도 돼요. 수도꼭지 하나도 맡을 수 있어요.</p></li><li><h3>항목마다 얼마인지 보여 드립니다</h3><p>타일 얼마, 변기 얼마. 하나씩 적어 드리니 빼고 싶은 것을 고를 수 있어요.</p></li><li><h3>날마다 할 일을 미리 알려 드립니다</h3><p>며칠째에 무엇을 하는지 아래에서 바로 볼 수 있어요.</p></li></ul></div>
-<ol class="h-days"><li><b>1일</b><span>오래된 타일과 물건을 떼어 내요</span></li><li><b>2일</b><span>물이 새지 않게 방수를 해요</span></li><li><b>3일</b><span>고른 색으로 타일을 붙여요</span></li><li><b>4일</b><span>변기, 세면대, 샤워기를 달아요</span></li><li><b>5일</b><span>깨끗이 치우고 함께 확인해요</span></li></ol>
+<ol class="h-days" id="hk-days"><li><b>1일</b><span>오래된 타일과 물건을 떼어 내요</span></li><li><b>2일</b><span>물이 새지 않게 방수를 해요</span></li><li><b>3일</b><span>고른 색으로 타일을 붙여요</span></li><li><b>4일</b><span>변기, 세면대, 샤워기를 달아요</span></li><li class="now"><b>5일</b><span>깨끗이 치우고 함께 확인해요</span></li></ol>
 <p class="h-note">욕실 전체를 고칠 때의 예시 일정입니다.</p>
 </div></section>
 <section class="h-sec" id="hk-faq"><div class="h-w h-faq"><h2>많이 물어보시는 것</h2><dl><dt>공사하는 동안 화장실을 못 쓰나요?</dt><dd>전체를 고치면 그 욕실은 끝날 때까지 쓰기 어렵습니다. 욕실이 하나뿐이라면 상담할 때 꼭 말씀해 주세요.</dd><dt>화면에 나온 금액 그대로인가요?</dt><dd>어림잡은 금액이에요. 집에 가서 크기를 재고 벽 속을 확인한 뒤에 정확한 금액을 적어 드려요.</dd><dt>타일을 직접 보고 고를 수 있나요?</dt><dd>네. 화면에서 고른 색을 알려 주시면 비슷한 타일 조각을 가져가서 보여 드려요.</dd></dl></div></section>
@@ -305,9 +308,13 @@ const f=t=>{const k=calm?1:Math.min(1,(t-s)/600),v=1-(1-k)**3;pos(a+(z-a)*v);k<1
 
 const WL=[['white','하양','#ecebe8','#77756f'],['green','초록','#24684f','#10382b'],['blue','하늘','#84adc4','#4d6b7b'],['pink','분홍','#dba99d','#8d6a61'],['gray','회색','#868682','#4f4f4d']],FL=[['light','밝은 돌','#d6d2c9','#aeaaa0'],['dark','짙은 돌','#4a4e50','#2b2e2f']];
 let wall='green',floor='light';
-const v=$('view'),lay=n=>{const im=el('img');im.src=M[n];im.alt='';v.append(im);return im},base=lay('base'),cv=el('canvas');v.append(cv);const flo=lay('f_light');
+const v=$('view'),lay=n=>{const im=el('img');im.src=M[n];im.alt='';v.append(im);return im},base=lay('base'),cv=el('canvas'),cn=el('canvas'),cp=el('canvas');v.append(cv);let wr=0;const flo=lay('f_light');
 const TI={green:[.17,.41,.33],blue:[.52,.68,.77],pink:[.86,.68,.63],gray:[.54,.54,.525]},shade=new Image();
-const tint=()=>{const t=TI[wall];cv.style.opacity=t?1:0;if(!t||!shade.naturalWidth)return;const w=cv.width=shade.naturalWidth,h=cv.height=shade.naturalHeight,x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(shade,0,0);const d=x.getImageData(0,0,w,h),p=d.data,T=[0,1,2].map(c=>Uint8ClampedArray.from({length:256},(_,i)=>{const L=i/255,g=Math.max(0,(L-.86)/.14)**1.3*.55;return 255*(Math.min(L/.78,1.25)*t[c]*(1-g)+g*.96)}));for(let i=0;i<p.length;i+=4)if(p[i+3]){p[i+1]=T[1][p[i]];p[i+2]=T[2][p[i]];p[i]=T[0][p[i]]}x.putImageData(d,0,0)};shade.onload=tint;shade.src=M.w;
+const tint=()=>{const w=shade.naturalWidth,h=shade.naturalHeight;if(!w)return;const first=!cv.dataset.w;if(cv.dataset.w===wall)return;cancelAnimationFrame(wr);
+if(first)[cv,cn,cp].forEach(c=>{c.width=w;c.height=h});const x=cv.getContext('2d'),n=cn.getContext('2d',{willReadFrequently:true}),o=cp.getContext('2d');o.clearRect(0,0,w,h);o.drawImage(cv,0,0);cv.dataset.w=wall;n.clearRect(0,0,w,h);const t=TI[wall];
+if(t){n.drawImage(shade,0,0);const d=n.getImageData(0,0,w,h),p=d.data,T=[0,1,2].map(c=>Uint8ClampedArray.from({length:256},(_,i)=>{const L=i/255,g=Math.max(0,(L-.86)/.14)**1.3*.55;return 255*(Math.min(L/.78,1.25)*t[c]*(1-g)+g*.96)}));for(let i=0;i<p.length;i+=4)if(p[i+3]){p[i+1]=T[1][p[i]];p[i+2]=T[2][p[i]];p[i]=T[0][p[i]]}n.putImageData(d,0,0)}
+if(first||calm){x.clearRect(0,0,w,h);x.drawImage(cn,0,0);return}
+const a=100,b=50,s=performance.now(),f=q=>{const e=(q-s)/900;x.clearRect(0,0,w,h);for(let r=0;r*b<h;r++)for(let c=0;c*a<w+a;c++){const z=c*a-(r%2?a/2:0),on=e>(c*a/w)*.7+((c*7+r*13)%10)*.03;x.drawImage(on?cn:cp,Math.max(z,0),r*b,a+Math.min(z,0),b,Math.max(z,0),r*b,a+Math.min(z,0),b)}if(e<1)wr=requestAnimationFrame(f);else{x.clearRect(0,0,w,h);x.drawImage(cn,0,0)}};wr=requestAnimationFrame(f)};shade.onload=tint;shade.src=M.w;
 const paint=()=>{tint();flo.style.opacity=floor==='light'?1:0;const w=WL.find(x=>x[0]===wall)[1],f=FL.find(x=>x[0]===floor)[1];base.alt=w+' 타일 벽과 '+f+' 바닥 욕실 사진';$('wn').textContent=w;$('fn').textContent=f};
 const sws=(box,L,on,fn)=>L.forEach(x=>{const b=el('button');b.type='button';b.style.cssText='--c:'+x[2]+';--m:'+x[3];b.setAttribute('aria-label',x[1]);b.setAttribute('aria-pressed',x[0]===on);b.onclick=()=>{press(box,b);fn(x[0]);paint();calc()};box.append(b)});
 sws($('wall'),WL,wall,v=>wall=v);sws($('floor'),FL,floor,v=>floor=v);
@@ -335,6 +342,30 @@ $('form').onsubmit=e=>{e.preventDefault();const n=$('n').value.trim(),t=$('t').v
 const c=K[k],L=c.its.filter((x,i)=>c.on[i]).map(x=>x[0]);$('msg').textContent=[n+' 님, '+$('t').value,(k==='bath'?'욕실 ':'주방 싱크대 ')+$('rv').textContent,'고칠 곳: '+(L.length===c.its.length?'전부':L.join(', ')||'아직 못 정함'),k==='bath'?'타일: 벽 '+$('wn').textContent+', 바닥 '+$('fn').textContent:'',total?'예상 금액: '+total:'',$('m').value.trim()?'하고 싶은 말: '+$('m').value.trim():''].filter(Boolean).join('\n');$('bill').classList.add('on');$('done').focus({preventScroll:true});go($('bill'),innerWidth>991?'start':'center')};
 $('back').onclick=()=>$('bill').classList.remove('on');
 
+const see=(e,on,off,t)=>new IntersectionObserver(x=>x[x.length-1].isIntersecting?on():off&&off(),{threshold:t||.5}).observe(e);
+let still=calm;
+if(!calm){
+const fl=$('flip'),fx=fl.getContext('2d'),cap=$('cap'),pic=n=>{const m=new Image();m.src=M[n];return m},A=pic('old'),B=pic('hero'),C=pic('new'),SEQ=[[A,1500],[B,4500],[A,1500],[C,4500]],N=9,Q=6,X=1480/N,Y=987/Q;let at=0,seen=true,t0=0,left=SEQ[0][1],last=0,turn=0;
+const cell=(m,c,r,k)=>{const u=m.naturalWidth/N,v=m.naturalHeight/Q;fx.drawImage(m,c*u,r*v,u,v,c*X+X*(1-k)/2,r*Y,X*k,Y)};
+const say=i=>{cap.textContent=i%2?'고친 뒤 (예시)':'고치기 전 (예시)';cap.classList.toggle('on',i%2===1)};
+const full=()=>{fx.drawImage(SEQ[at][0],0,0,1480,987)};
+const flip=e=>{const a=SEQ[at][0],b=SEQ[(at+1)%4][0];let live=0;for(let r=0;r<Q;r++)for(let c=0;c<N;c++){const p=Math.min(1,Math.max(0,(e-c*75-(Q-1-r)*60-((c*5+r*3)%4)*30)/520));if(p<1)live=1;if(p<=0){cell(a,c,r,1);continue}if(p>=1){cell(b,c,r,1);continue}
+const k=Math.abs(Math.cos(p*Math.PI));fx.fillStyle='#c9d3cf';fx.fillRect(c*X,r*Y,X,Y);cell(p<.5?a:b,c,r,k);fx.fillStyle='rgba(10,30,24,'+(1-k)*.45+')';fx.fillRect(c*X+X*(1-k)/2,r*Y,X*k,Y)}return live};
+const run=t=>{const d=Math.min(60,t-last);last=t;if(!still&&seen){if(left>0){left-=d;if(left<=0)turn=0}else{turn+=d;if(turn>560)say(at+1);if(!flip(turn)){at=(at+1)%4;full();left=SEQ[at][1]}}}if(seen&&!still)requestAnimationFrame(run);else t0=0};
+const wake=()=>{if(!t0&&!still&&seen){t0=1;last=performance.now();requestAnimationFrame(run)}};
+Promise.all([A,B,C].map(m=>m.decode())).then(()=>{full();say(0);cap.hidden=$('stop').hidden=false;wake();see(fl,()=>{seen=true;wake()},()=>{seen=false},.05)}).catch(()=>fl.remove());
+$('stop').onclick=()=>{still=!still;R.classList.toggle('still',still);$('stop').setAttribute('aria-label',still?'다시 움직이기':'움직임 멈추기');$('sp').setAttribute('d',still?'M3 1l10 6-10 6z':'M2 1h3.4v12H2zM8.6 1H12v12H8.6z');wake()};
+
+let swept=false;see(bx,()=>{if(swept||still)return;swept=true;const s=performance.now(),f=t=>{const e=Math.min(1,(t-s)/3200);if(!swept)return;pos(50+34*Math.sin(e*Math.PI*2)*(1-e*.15));if(e<1)raf=requestAnimationFrame(f);else pos(50)};cancelAnimationFrame(raf);raf=requestAnimationFrame(f)},null,.6);
+bx.addEventListener('pointerdown',()=>{swept=true;cancelAnimationFrame(raf)});
+
+let hand=false,tm=0,wi=1;const auto=i=>{wi=i;wall=WL[i][0];press($('wall'),$('wall').children[i]);paint()},next=()=>{if(hand)return;if(!still)auto((wi+1)%5);if(wi!==1||still)tm=setTimeout(next,2400)};
+$('tile').addEventListener('pointerdown',()=>{hand=true;clearTimeout(tm)});$('tile').addEventListener('keydown',()=>{hand=true;clearTimeout(tm)});
+see(v,()=>{clearTimeout(tm);if(!hand)tm=setTimeout(next,1200)},()=>{clearTimeout(tm);if(!hand&&wi!==1)auto(1)});
+
+const D=[...$('days').children];let dt=0;const day=i=>{D.forEach((x,j)=>x.classList.toggle('now',j===i));if(i<4)dt=setTimeout(()=>day(i+1),900)};
+see($('days'),()=>{clearTimeout(dt);if(!still)day(0)},()=>{clearTimeout(dt);D.forEach((x,j)=>x.classList.toggle('now',j===4))},.6);
+}
 new IntersectionObserver(e=>$('cards').classList.toggle('on',e[0].isIntersecting)).observe($('cards'));
 const nav=R.querySelector('.h-nav');const hero=$('first');let a=true,b=false,z=false;const st=()=>{const o=!a&&!b&&!z;$('stick').classList.toggle('on',o);nav.classList.toggle('on',!a)};
 new IntersectionObserver(e=>{a=e[0].isIntersecting;st()}).observe(hero);new IntersectionObserver(e=>{b=e[0].isIntersecting;st()}).observe($('bill'));new IntersectionObserver(e=>{z=e[0].isIntersecting;st()}).observe(R.querySelector('.h-end'));
