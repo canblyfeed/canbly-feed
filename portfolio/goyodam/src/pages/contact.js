@@ -1,0 +1,3 @@
+{const chip=(id,t,n,A)=>$(id).innerHTML=A.map((a,i)=>'<label><input type="'+t+'" name="'+n+'" id="jd-'+n+i+'" value="'+a+'"'+(t==='radio'&&!i?' checked':'')+'><span>'+a+'</span></label>').join('');
+chip('qp','radio','qpl',T.map(t=>t[0]));chip('qb','checkbox','qbd',['짐 둘 곳이 없어요','어두워요','추워요','오가기 불편해요','낡았어요','물이 새요']);
+$('q').addEventListener('submit',e=>{e.preventDefault();const m=$('qm');if($('qe').value.replace(/\D/g,'').length<9){m.textContent='연락받을 전화번호를 적어 주세요.';$('qe').focus()}else if(!$('qk').checked){m.textContent='동의 칸을 눌러 주세요.';$('qk').focus()}else m.textContent='예시 홈페이지라 실제로 접수되지는 않습니다. 진짜 홈페이지에서는 여기서 신청이 끝나요.'})}

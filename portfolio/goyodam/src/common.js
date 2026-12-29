@@ -1,0 +1,10 @@
+const M=__IMG__,L=__LINK__,$=i=>document.getElementById('jd-'+i),Q=s=>document.querySelectorAll('#jd '+s),two=n=>String(n).padStart(2,'0');
+const nav=$('nav');Q('img[data-k]').forEach(e=>e.src=M[e.dataset.k]);
+const burger=o=>{nav.classList.toggle('open',o);$('bg').setAttribute('aria-expanded',o);$('bg').setAttribute('aria-label',o?'메뉴 닫기':'메뉴 열기')};
+$('bg').addEventListener('click',()=>burger(!nav.classList.contains('open')));$('menu').addEventListener('click',()=>burger(false));addEventListener('keydown',e=>e.key==='Escape'&&burger(false));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const W=[['lobby1','나무 벽 안내 로비',2],['living','무늬 돌을 세운 거실',0],['office','창가에 쉬는 자리를 둔 사무실',1],['hotel','천장이 높은 로비',2],['sofa','책장에 불을 켠 거실',0],['lobby2','벽을 은은하게 비춘 홍보관',2],['bed','누워서 불을 끄는 침실',0],['desk','나무 살을 세운 안내 데스크',1],['kitchen','거실을 보고 요리하는 주방',0],['cafe','긴 나무 탁자를 둔 카페',3],['shop','계산대를 길게 뺀 카페',3]];
+const T=[['집','아파트, 빌라, 주택을 고칩니다. 식구들 키와 짐의 양부터 잽니다.'],['사무실','앉는 사람 수와 회의 횟수를 세고 나서 자리를 나눕니다.'],['로비와 홍보관','처음 온 손님이 어디를 먼저 보는지 정하고 벽과 불빛을 맞춥니다.'],['카페와 매장','손님이 걷는 길과 직원이 걷는 길이 겹치지 않게 그립니다.']];
+const AR='<svg class="j-ar" aria-hidden="true"><use href="#jd-ar"/></svg>';
+const paint=()=>{const h=[...Q('.j-hero,.j-sub')].find(e=>e.offsetHeight);if(!h)return;const y=-h.getBoundingClientRect().top,big=h.id==='jd-top';if(big){const p=Math.max(0,Math.min(1,y/(innerHeight*.7)));h.style.backgroundColor='rgb('+[233,238,234].map(a=>Math.round(a+(255-a)*p))+')'}nav.classList.toggle('on',y>(big?innerHeight*.8:h.offsetHeight-80))};
+addEventListener('scroll',paint,{passive:true});
