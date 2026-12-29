@@ -5,10 +5,10 @@ python3 scripts/blog_images.py blog/2026-12-02
 
 템플릿 (post.json images[].template)
   cover      : 표지. eyebrow, sub, title(2줄), site(포트폴리오 PC 화면)
-  checkpoint : 남색 체크포인트. eyebrow, title, items(3~4개), bottom
+  problem    : 남색 문제 3가지. title, items(3개), bottom (예전 글의 checkpoint와 같은 틀)
   case       : 제작 사례. site, tag, title, sub (PC + 휴대폰 목업)
   step       : 해결 방법 1개를 요약. no(1~4), title(2줄), bad, good
-  checklist  : 점검표. title(2줄), items(4~5개)
+  flow       : 손님이 문의하기까지의 순서. title(2줄), items(3개)
   insight    : 인사이트 인용. eyebrow, title, desc, box
   cta        : 카카오톡 문의 카드 (QR 포함). title, desc
   contact    : 글 맨 위 문의 배너(1080×330). 눌러서 카톡 상담으로 가는 이미지. title, sub
@@ -76,13 +76,13 @@ def cover(d):
 </body>"""
 
 
-def checkpoint(d):
+def problem(d):
     rows = ''.join(f"""<div style="display:flex;gap:40px;align-items:center;border-top:2px solid #3A4050;padding:34px 0">
  <b style="color:{GREEN};font-size:40px;font-weight:800">{i:02d}</b><span style="color:#fff;font-size:42px;font-weight:700">{t(x)}</span></div>"""
                    for i, x in enumerate(d['items'], 1))
     return BASE + f"""<body style="background:{NAVY};padding:90px 110px">
 {logo('#FFFFFF')}
-<div class="eb" style="margin-top:56px">{t(d.get('eyebrow', 'CHECK POINT'))}</div>
+<div class="eb" style="margin-top:56px">{t(d.get('eyebrow', '이런 모습이 있습니다'))}</div>
 <div style="font-size:84px;font-weight:800;line-height:1.25;color:#fff;margin:18px 0 48px">{t(d['title'])}</div>
 {rows}<div style="border-top:2px solid #3A4050"></div>
 <div style="margin-top:64px;border-left:8px solid {GREEN};padding-left:24px;color:#fff;font-size:38px;font-weight:700">{t(d['bottom'])}</div>
@@ -129,18 +129,19 @@ def step(d):
 {logo(NAVY)}
 <div style="font-size:150px;font-weight:800;line-height:1;color:{GREEN};margin-top:64px">{int(d['no']):02d}</div>
 <div style="font-size:84px;font-weight:800;line-height:1.25;color:{NAVY};margin:24px 0 48px">{t(d['title'])}</div>
-{row('✕', '#8A909C', d.get('bad_label', '이런 상태라면'), d['bad'])}
-{row('✓', GREEN, d.get('good_label', '이렇게 바꿔 보세요'), d['good'])}
+{row('전', '#8A909C', d.get('bad_label', '흔한 모습'), d['bad'])}
+{row('후', GREEN, d.get('good_label', '바꾼 모습'), d['good'])}
 </body>"""
 
 
-def checklist(d):
-    rows = ''.join(f"""<div style="display:flex;gap:32px;align-items:center;padding:29px 0;border-top:2px solid #D5D9E0">
- <i style="flex:none;width:52px;height:52px;border:5px solid {GREEN};border-radius:12px"></i><span style="color:{NAVY};font-size:42px;font-weight:700">{t(x)}</span></div>""" for x in d['items'])
-    return BASE + f"""<body style="background:{LIGHT};padding:80px 90px">
-{logo(NAVY)}
-<div class="eb" style="margin-top:48px">CHECK LIST</div>
-<div style="font-size:80px;font-weight:800;line-height:1.25;color:{NAVY};margin:16px 0 40px">{t(d['title'])}</div>
+def flow(d):
+    rows = f'<div style="color:{GREEN};font-size:44px;font-weight:800;line-height:1;padding:12px 0 12px 58px">↓</div>'.join(
+        f"""<div style="display:flex;gap:34px;align-items:center;background:rgba(255,255,255,.08);border-radius:20px;padding:34px 40px">
+ <b style="flex:none;width:76px;height:76px;border-radius:50%;background:{GREEN};color:#fff;font-size:38px;display:flex;align-items:center;justify-content:center">{i}</b>
+ <span style="color:#fff;font-size:44px;font-weight:700">{t(x)}</span></div>""" for i, x in enumerate(d['items'], 1))
+    return BASE + f"""<body style="background:{NAVY};padding:90px 100px">
+{logo('#FFFFFF')}
+<div style="font-size:84px;font-weight:800;line-height:1.25;color:#fff;margin:40px 0 44px">{t(d['title'])}</div>
 {rows}</body>"""
 
 
@@ -189,7 +190,7 @@ def portfolio(d):
 </body>"""
 
 
-T = dict(step=step, checklist=checklist, cover=cover, checkpoint=checkpoint, case=case, insight=insight, cta=cta, contact=contact, portfolio=portfolio)
+T = dict(step=step, flow=flow, cover=cover, problem=problem, checkpoint=problem, case=case, insight=insight, cta=cta, contact=contact, portfolio=portfolio)
 HEIGHT = dict(contact=330, portfolio=520)
 
 
@@ -229,6 +230,7 @@ def fill_links(spec):
 
 
 MAX_CHARS, MIN_IMAGES = 1500, 12     # 사장님 기준(2026-12-29): 본문 1500자 이하(공백 포함), 이미지는 많이
+BANNED = re.compile(r'점검|체크|check|□|☑|✅', re.I)     # 점검표·체크리스트 내용은 쓰지 않는다(2026-12-29)
 
 
 def check_rules(spec):
@@ -242,6 +244,13 @@ def check_rules(spec):
         bad.append(f'본문이 {len(text) - MAX_CHARS}자 넘칩니다. {MAX_CHARS}자 이하로 줄이세요')
     if n < MIN_IMAGES:
         bad.append(f'이미지가 {MIN_IMAGES - n}장 모자랍니다. {MIN_IMAGES}장 이상 넣으세요')
+    words = [spec['title'], *spec['tags'], text]
+    words += [str(v) for im in spec['images'] for k, v in im.items() if k not in ('file', 'template')]
+    hit = sorted({m for w in words for m in BANNED.findall(w)})
+    if hit:
+        bad.append('점검·체크 내용은 쓰지 않습니다. 이 말을 빼세요: ' + ', '.join(hit))
+    if any(im['template'] == 'checkpoint' for im in spec['images']):
+        bad.append('template checkpoint 대신 problem을 쓰세요')
     unused = {im['file'] for im in spec['images']} ^ {b['file'] for b in spec['blocks'] if b['t'] == 'img'}
     if unused:
         bad.append('images와 blocks의 파일이 다릅니다: ' + ', '.join(sorted(unused)))
