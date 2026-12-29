@@ -8,3 +8,4 @@ const T=[['집','아파트, 빌라, 주택을 고칩니다. 식구들 키와 짐
 const AR='<svg class="j-ar" aria-hidden="true"><use href="#jd-ar"/></svg>';
 const paint=()=>{const h=[...Q('.j-hero,.j-sub')].find(e=>e.offsetHeight);if(!h)return;const y=-h.getBoundingClientRect().top,big=h.id==='jd-top';if(big){const p=Math.max(0,Math.min(1,y/(innerHeight*.7)));h.style.backgroundColor='rgb('+[233,238,234].map(a=>Math.round(a+(255-a)*p))+')'}nav.classList.toggle('on',y>(big?innerHeight*.8:h.offsetHeight-80))};
 addEventListener('scroll',paint,{passive:true});
+const bar=()=>$('nav').closest('#jd').style.setProperty('--bar',getComputedStyle(document.body).paddingBottom);bar();addEventListener('load',bar);

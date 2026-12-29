@@ -30,7 +30,7 @@
 #jd .j-menu a:after{content:"";position:absolute;left:0;right:0;bottom:10px;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:0 0;transition:transform .4s cubic-bezier(.22,1,.36,1)}#jd .j-menu a[aria-current]:after{transform:none}
 #jd .j-burger{display:none;width:48px;height:48px;margin-right:-12px!important;position:relative}#jd .j-burger i{position:absolute;right:12px;width:24px;height:1px;background:var(--ink);transition:transform .25s}#jd .j-burger i:nth-child(1){top:20px}#jd .j-burger i:nth-child(2){top:28px}
 #jd .j-nav.open .j-burger i:nth-child(1){transform:translateY(4px) rotate(45deg)}#jd .j-nav.open .j-burger i:nth-child(2){transform:translateY(-4px) rotate(-45deg)}
-#jd .j-hero{height:100vh;min-height:620px;background:#e9eeea;position:relative;overflow:hidden}
+#jd .j-hero{height:calc(100vh - var(--bar,0px));min-height:620px;background:#e9eeea;position:relative;overflow:hidden}
 #jd .j-lg{position:absolute;left:var(--e);bottom:27vh;width:min(500px,40vw)}
 #jd .j-big{width:100%;height:auto;overflow:visible!important}#jd .j-big path{stroke-dasharray:1;stroke-dashoffset:0}
 #jd .j-gd{position:absolute;background:#b4c0b9}#jd .j-gd.h{left:-100vw;width:300vw;height:1px}#jd .j-gd.v{top:-100vh;height:300vh;width:1px}
@@ -123,7 +123,7 @@
 #jd h2{font-size:28px;line-height:1.42}#jd h3{font-size:18px}
 #jd .j-nav .j-w{height:64px}#jd section{scroll-margin-top:64px}#jd .j-logo svg{width:58px}#jd .j-burger{display:block}
 #jd .j-menu{position:fixed;left:0;right:0;top:64px;bottom:0;background:#fff;flex-direction:column;gap:0;padding:24px;visibility:hidden;opacity:0;transition:opacity .2s,visibility .2s}#jd .j-nav.open{background:#fff}#jd .j-nav.open .j-menu{visibility:visible;opacity:1}#jd .j-menu a{height:76px;font-size:28px;font-weight:300;letter-spacing:-.04em;border-bottom:1px solid var(--hair)}#jd .j-menu a:after{display:none}#jd .j-menu a[aria-current]{font-weight:600}
-#jd .j-hero{height:100svh;min-height:560px}#jd .j-lg{width:68vw;bottom:42svh}#jd .j-tag{left:38px;bottom:auto;top:calc(58svh + 72px);font-size:21px}#jd .j-scr i{height:28svh}
+#jd .j-hero{height:calc(100svh - var(--bar,0px));min-height:560px}#jd .j-lg{width:68vw;bottom:42svh}#jd .j-tag{left:38px;bottom:auto;top:calc(58svh + 72px);font-size:21px}#jd .j-scr i{height:28svh}
 #jd .j-in{padding-top:104px}#jd .j-sl{--sw:84vw;--k:.86;margin-top:44px;height:calc(var(--sw)*.75)}#jd .j-sl figure{aspect-ratio:4/3}#jd .j-sl figure.x{transform:translateX(calc(100% + 12px)) scale(var(--k))}#jd .j-ctl{flex-wrap:wrap;margin-top:16px}#jd .j-cap{width:100%;margin-bottom:8px!important}#jd .j-prog{width:auto;flex:1}
 #jd .j-bt{width:100%;margin-top:28px!important}
 #jd .j-list,#jd .j-ba,#jd .j-gt{margin-top:40px!important}#jd .j-list button{grid-template-columns:minmax(0,1fr) 44px;gap:6px 16px;padding:26px 0}#jd .j-list h3{font-size:22px}#jd .j-list p{grid-column:1/-1;grid-row:2;padding:0!important}#jd .j-list button:hover{padding-left:0}
@@ -175,6 +175,7 @@ const T=[['집','아파트, 빌라, 주택을 고칩니다. 식구들 키와 짐
 const AR='<svg class="j-ar" aria-hidden="true"><use href="#jd-ar"/></svg>';
 const paint=()=>{const h=[...Q('.j-hero,.j-sub')].find(e=>e.offsetHeight);if(!h)return;const y=-h.getBoundingClientRect().top,big=h.id==='jd-top';if(big){const p=Math.max(0,Math.min(1,y/(innerHeight*.7)));h.style.backgroundColor='rgb('+[233,238,234].map(a=>Math.round(a+(255-a)*p))+')'}nav.classList.toggle('on',y>(big?innerHeight*.8:h.offsetHeight-80))};
 addEventListener('scroll',paint,{passive:true});
+const bar=()=>$('nav').closest('#jd').style.setProperty('--bar',getComputedStyle(document.body).paddingBottom);bar();addEventListener('load',bar);
 {const G='#1c3d2f',Y=v=>430-v*1.7,p=(d,a='')=>'<path d="'+d+'" '+a+'/>';
 const dim=(x,v,n)=>p('M'+x+' '+Y(0)+'V'+Y(v)+'M'+(x-7)+' '+Y(v)+'h14','stroke="#6f8a7b" stroke-width="1.200"')+'<text x="'+(x+12)+'" y="'+(Y(v)-12)+'" font-size="15" fill="#4d5f56" stroke="none">'+n+'</text><text x="'+(x+12)+'" y="'+(Y(v)+18)+'" font-size="24" font-weight="500" fill="'+G+'" stroke="none">'+v+'</text>';
 let t='<g fill="none" stroke="'+G+'" stroke-width="1.100" stroke-linejoin="round" stroke-linecap="round">'+p('M0 '+Y(0)+'H1200M0 '+Y(230)+'H1200','stroke-width="1.100"');
