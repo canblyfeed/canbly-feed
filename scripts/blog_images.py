@@ -7,6 +7,8 @@ python3 scripts/blog_images.py blog/2026-12-02
   cover      : 표지. eyebrow, sub, title(2줄), site(포트폴리오 PC 화면)
   checkpoint : 남색 체크포인트. eyebrow, title, items(3~4개), bottom
   case       : 제작 사례. site, tag, title, sub (PC + 휴대폰 목업)
+  step       : 해결 방법 1개를 요약. no(1~4), title(2줄), bad, good
+  checklist  : 점검표. title(2줄), items(4~5개)
   insight    : 인사이트 인용. eyebrow, title, desc, box
   cta        : 카카오톡 문의 카드 (QR 포함). title, desc
   contact    : 글 맨 위 문의 배너(1080×330). 눌러서 카톡 상담으로 가는 이미지. title, sub
@@ -118,6 +120,30 @@ def insight(d):
 </div></body>"""
 
 
+def step(d):
+    def row(mark, color, label, text):
+        return f"""<div style="display:flex;gap:32px;align-items:center;background:#fff;border-radius:20px;padding:38px 40px;margin-top:28px">
+ <b style="flex:none;width:76px;height:76px;border-radius:50%;background:{color};color:#fff;font-size:42px;display:flex;align-items:center;justify-content:center">{mark}</b>
+ <div><div style="font-size:28px;font-weight:700;color:#4A5160">{label}</div><div style="font-size:44px;font-weight:800;color:{NAVY};margin-top:6px">{t(text)}</div></div></div>"""
+    return BASE + f"""<body style="background:{LIGHT};padding:80px 90px">
+{logo(NAVY)}
+<div style="font-size:150px;font-weight:800;line-height:1;color:{GREEN};margin-top:64px">{int(d['no']):02d}</div>
+<div style="font-size:84px;font-weight:800;line-height:1.25;color:{NAVY};margin:24px 0 48px">{t(d['title'])}</div>
+{row('✕', '#8A909C', d.get('bad_label', '이런 상태라면'), d['bad'])}
+{row('✓', GREEN, d.get('good_label', '이렇게 바꿔 보세요'), d['good'])}
+</body>"""
+
+
+def checklist(d):
+    rows = ''.join(f"""<div style="display:flex;gap:32px;align-items:center;padding:29px 0;border-top:2px solid #D5D9E0">
+ <i style="flex:none;width:52px;height:52px;border:5px solid {GREEN};border-radius:12px"></i><span style="color:{NAVY};font-size:42px;font-weight:700">{t(x)}</span></div>""" for x in d['items'])
+    return BASE + f"""<body style="background:{LIGHT};padding:80px 90px">
+{logo(NAVY)}
+<div class="eb" style="margin-top:48px">CHECK LIST</div>
+<div style="font-size:80px;font-weight:800;line-height:1.25;color:{NAVY};margin:16px 0 40px">{t(d['title'])}</div>
+{rows}</body>"""
+
+
 def cta(d):
     qr = qrcode.QRCode(border=1, box_size=12)
     qr.add_data(KAKAO)
@@ -163,7 +189,7 @@ def portfolio(d):
 </body>"""
 
 
-T = dict(cover=cover, checkpoint=checkpoint, case=case, insight=insight, cta=cta, contact=contact, portfolio=portfolio)
+T = dict(step=step, checklist=checklist, cover=cover, checkpoint=checkpoint, case=case, insight=insight, cta=cta, contact=contact, portfolio=portfolio)
 HEIGHT = dict(contact=330, portfolio=520)
 
 
@@ -202,6 +228,26 @@ def fill_links(spec):
     return changed
 
 
+MAX_CHARS, MIN_IMAGES = 1500, 12     # 사장님 기준(2026-12-29): 본문 1500자 이하(공백 포함), 이미지는 많이
+
+
+def check_rules(spec):
+    """본문 글자 수(소제목 포함, 공백 포함, 해시태그 제외)와 이미지 장수가 기준에 맞는지 본다"""
+    text = ''.join(html.unescape(re.sub(r'<[^>]+>', '', b.get('html') or b.get('text') or '')).replace('\n', '')
+                   for b in spec['blocks'] if b['t'] in ('text', 'quote'))
+    n = sum(b['t'] == 'img' for b in spec['blocks'])
+    print(f'본문 {len(text)}자(공백 포함), 이미지 {n}장')
+    bad = []
+    if len(text) > MAX_CHARS:
+        bad.append(f'본문이 {len(text) - MAX_CHARS}자 넘칩니다. {MAX_CHARS}자 이하로 줄이세요')
+    if n < MIN_IMAGES:
+        bad.append(f'이미지가 {MIN_IMAGES - n}장 모자랍니다. {MIN_IMAGES}장 이상 넣으세요')
+    unused = {im['file'] for im in spec['images']} ^ {b['file'] for b in spec['blocks'] if b['t'] == 'img'}
+    if unused:
+        bad.append('images와 blocks의 파일이 다릅니다: ' + ', '.join(sorted(unused)))
+    return bad
+
+
 def main(folder):
     path = os.path.join(folder, 'post.json')
     spec = json.load(open(path, encoding='utf-8'))
@@ -221,6 +267,9 @@ def main(folder):
             pg.screenshot(path=out, type='png', clip={'x': 0, 'y': 0, 'width': 1080, 'height': h})
             print('ok', out)
         b.close()
+    bad = check_rules(spec)
+    if bad:
+        sys.exit('기준에 맞지 않습니다. post.json을 고쳐 다시 실행하세요:\n- ' + '\n- '.join(bad))
 
 
 if __name__ == '__main__':
