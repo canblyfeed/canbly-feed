@@ -6,12 +6,13 @@ python3 scripts/blog_images.py blog/2026-12-02
 템플릿 (post.json images[].template)
   cover      : 표지. eyebrow, sub, title(2줄), site(포트폴리오 PC 화면)
   problem    : 남색 문제 3가지. title, items(3개), bottom (예전 글의 checkpoint와 같은 틀)
-  case       : 제작 사례. site, tag, title, sub (PC + 휴대폰 목업)
+  case       : 예시로 만든 홈페이지. site, tag, title, sub (PC + 휴대폰 목업)
+  scene      : 글을 여는 장면. label, title(2줄, 사장님의 속마음), desc(2줄). 실제 후기·상담처럼 쓰지 않는다
   step       : 해결 방법 1개를 요약. no(1~4), title(2줄), bad, good
   flow       : 손님이 문의하기까지의 순서. title(2줄), items(3개)
   insight    : 인사이트 인용. eyebrow, title, desc, box
   cta        : 카카오톡 문의 카드 (QR 포함). title, desc
-  contact    : 글 맨 위 문의 배너(1080×330). 눌러서 카톡 상담으로 가는 이미지. title, sub
+  contact    : 글 앞부분 문의 배너(1080×330). 눌러서 카톡 상담으로 가는 이미지. title, sub
   portfolio  : 포트폴리오 사이트 배너(1080×520). 눌러서 사이트로 가는 이미지. site, label
 이미지에 거는 링크는 blocks의 {"t":"img","file":...,"link":...} 에 적는다. 비워 두면 이 스크립트가
 contact·cta → 카톡 채널, portfolio → assets/sites/sites.json 의 사이트 주소로 채워 post.json에 저장한다.
@@ -101,7 +102,7 @@ def case(d):
   <img src="{site_img(s, 'm01.jpg')}" style="width:210px;height:450px;object-fit:cover;object-position:top;border-radius:26px;display:block"></div>
 </div>
 <div style="background:{NAVY};height:480px;padding:110px 90px 0">
- <span style="background:{GREEN};color:{NAVY};font-size:32px;font-weight:700;padding:10px 22px;border-radius:6px">{t(d.get('tag', '제작 사례'))}</span>
+ <span style="background:{GREEN};color:{NAVY};font-size:32px;font-weight:700;padding:10px 22px;border-radius:6px">{t(d.get('tag', '예시로 만든 홈페이지'))}</span>
  <div style="font-size:72px;font-weight:800;line-height:1.25;color:#fff;margin-top:34px">{t(d['title'])}</div>
  <div style="font-size:36px;color:#C9CED8;margin-top:22px">{t(d['sub'])}</div>
 </div></body>"""
@@ -118,6 +119,18 @@ def insight(d):
  <div style="font-size:36px;color:#4A5160;line-height:1.6;margin-top:36px">{t(d['desc'])}</div>
  <div style="background:{NAVY};color:#fff;font-size:44px;font-weight:800;line-height:1.4;padding:30px 50px;margin-top:56px">{t(d['box'])}</div>
 </div></body>"""
+
+
+def scene(d):
+    return BASE + f"""<body style="background:{LIGHT};padding:80px 90px">
+{logo(NAVY)}
+<div style="font-size:34px;font-weight:700;color:#4A5160;margin-top:110px">{t(d.get('label', '이런 상황을 떠올려 보세요'))}</div>
+<div style="position:relative;background:#fff;border-radius:36px;padding:70px 64px;margin-top:32px">
+ <div style="font-size:76px;font-weight:800;line-height:1.35;color:{NAVY}">{t(d['title'])}</div>
+ <i style="position:absolute;left:80px;bottom:-38px;border:20px solid transparent;border-top-color:#fff;border-left-color:#fff"></i>
+</div>
+<div style="font-size:40px;font-weight:600;line-height:1.55;color:#4A5160;margin-top:84px">{t(d['desc'])}</div>
+</body>"""
 
 
 def step(d):
@@ -190,7 +203,7 @@ def portfolio(d):
 </body>"""
 
 
-T = dict(step=step, flow=flow, cover=cover, problem=problem, checkpoint=problem, case=case, insight=insight, cta=cta, contact=contact, portfolio=portfolio)
+T = dict(scene=scene, step=step, flow=flow, cover=cover, problem=problem, checkpoint=problem, case=case, insight=insight, cta=cta, contact=contact, portfolio=portfolio)
 HEIGHT = dict(contact=330, portfolio=520)
 
 
@@ -201,18 +214,16 @@ def site_url(key):
 
 
 def fill_links(spec):
-    """contact·cta·portfolio 이미지 블록에 링크가 비어 있으면 채우고, 문의 배너가 글 맨 위에 없으면 넣는다. 바뀌면 True"""
+    """contact·cta·portfolio 이미지 블록에 링크가 비어 있으면 채우고, 문의 배너가 빠졌으면 표지 다음에 넣는다. 바뀌면 True"""
     changed = False
     imgs = {im['file']: im for im in spec['images']}
     if not any(im['template'] == 'contact' for im in spec['images']):
         spec['images'].insert(0, {'file': '00_contact.png', 'template': 'contact'})
         imgs['00_contact.png'] = spec['images'][0]
         changed = True
-    first = spec['blocks'][0] if spec['blocks'] else {}
     contact_file = next(im['file'] for im in spec['images'] if im['template'] == 'contact')
-    if not (first.get('t') == 'img' and first.get('file') == contact_file):
-        spec['blocks'] = [b for b in spec['blocks'] if not (b['t'] == 'img' and b['file'] == contact_file)]
-        spec['blocks'].insert(0, {'t': 'img', 'file': contact_file})
+    if not any(b['t'] == 'img' and b['file'] == contact_file for b in spec['blocks']):
+        spec['blocks'].insert(1, {'t': 'img', 'file': contact_file})     # 첫 이미지는 표지(대표 이미지)로 남긴다
         changed = True
     for b in spec['blocks']:
         if b['t'] != 'img' or b.get('link'):
