@@ -7,6 +7,7 @@
 매일(자동):  python3 naver_draft.py                ← 오늘 날짜 글을 임시저장
 특정 날짜:   python3 naver_draft.py --date 2026-12-02 --watch   ← 화면을 보면서 실행(저장 전 확인)
 이미지 링크: blocks의 img에 "link"가 있으면 네이버 편집기에서 이미지를 눌러 링크를 건다. 못 걸면 링크 한 줄을 대신 넣고 logs에 버튼 목록을 남긴다
+이미지 정렬: 모든 이미지를 [가운데 정렬]로 맞추고, 저장 전에 한 장씩 다시 확인해 logs에 남긴다
 
 설정: 같은 폴더의 config.json  {"blog_id": "네이버 블로그 아이디"}
 """
@@ -406,6 +407,51 @@ def set_image_link(page, fr, link):
     return ok
 
 
+CENTER_BTN = 'button.se-align-group-toggle-toolbar-button'     # 사진을 고르면 나오는 [왼쪽·가운데·오른쪽 정렬]
+
+
+def is_centered(comp):
+    return comp.locator('.se-section-image.se-section-align-center').count() > 0
+
+
+def center_image(page, fr, comp):
+    """사진 하나를 골라 [가운데 정렬]을 누르고, 정말 가운데 정렬이 됐는지 확인한다. 됐으면 True.
+    이미 가운데면 누르지 않는다. 실패해도 글 저장은 계속한다"""
+    try:
+        if is_centered(comp):
+            return True
+        comp.scroll_into_view_if_needed(timeout=5000)
+        comp.locator('img').first.click(timeout=5000)
+        time.sleep(0.8)
+        fr.locator(CENTER_BTN).filter(has_text='가운데 정렬').first.click(timeout=5000)
+        for _ in range(10):
+            if is_centered(comp):
+                return True
+            time.sleep(0.3)
+        log('가운데 정렬을 눌렀지만 확인되지 않음:', comp.locator('.se-section-image').first.get_attribute('class', timeout=3000))
+    except Exception as e:
+        log('가운데 정렬 실패:', repr(e))
+        dump_buttons(fr, '가운데 정렬')
+    return False
+
+
+def center_all_images(page, fr):
+    """본문을 다 넣은 뒤 모든 사진이 가운데 정렬인지 확인하고, 아닌 사진은 한 번 더 맞춘다"""
+    try:
+        comps = fr.locator('.se-component.se-image')
+        total = comps.count()
+        bad = [i + 1 for i in range(total) if not center_image(page, fr, comps.nth(i))]
+        to_end(page, fr)
+    except Exception as e:
+        log('사진 정렬을 확인하지 못함', repr(e))
+        return
+    if bad:
+        log(f'경고: 가운데 정렬이 안 된 사진: {total}장 중', ', '.join(f'{n}번째' for n in bad))
+        notify(f'가운데 정렬이 안 된 사진이 {len(bad)}장 있습니다. 임시저장 글을 확인해 주세요')
+    else:
+        log(f'사진 {total}장 모두 가운데 정렬 확인')
+
+
 def last_is_text_after(fr, comp):
     """comp(인용구) 뒤에 커서를 둘 본문 문단이 있는지"""
     return fr.evaluate("""(q) => {
@@ -497,6 +543,8 @@ def write_draft(date, watch=False):
                     paste_html(page, fr, b['html'])
             elif b['t'] == 'img':
                 add_image(page, fr, os.path.join(d, b['file']))
+                center_image(page, fr, fr.locator('.se-component.se-image').last)
+                to_end(page, fr)
                 if b.get('link'):
                     if set_image_link(page, fr, b['link']):
                         log('이미지 링크 걸림:', b['file'], b['link'])
@@ -512,6 +560,7 @@ def write_draft(date, watch=False):
                 add_quote(page, fr, b['text'], b.get('cite', ''))
         if post.get('tags'):
             paste_html(page, fr, '<p>' + ' '.join('#' + t for t in post['tags']) + '</p>')
+        center_all_images(page, fr)
         check_order(fr, post['blocks'])
         os.makedirs(LOGS, exist_ok=True)
         shot = os.path.join(LOGS, f'{date}_before_save.png')

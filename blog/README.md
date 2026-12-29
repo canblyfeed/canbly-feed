@@ -26,6 +26,7 @@
   - 결제: 시작할 때 100%. 선금·잔금으로 나눈다고 쓰지 않는다
   - 수정: 2회까지 포함, 이후 1회당 10만 원
   - SSL(보안 인증서) 비용은 고객이 직접 결제한다
+- 이미지 정렬: 모든 이미지는 가운데 정렬 (2026-12-29 사장님 지시). `naver_draft.py`가 이미지를 넣을 때마다 [가운데 정렬]을 누르고 저장 전에 다시 확인한다
 - 이미지 링크: 네이버에서 이미지를 눌러 이동하게 한다. `blocks`의 img에 `"link"`를 적으면 `naver_draft.py`가 편집기에서 이미지에 링크를 건다
   - 맨 위 문의 배너: images에 `{"file": "00_contact.png", "template": "contact"}` + blocks 맨 앞에 `{"t": "img", "file": "00_contact.png"}` (링크는 카톡 채널). 빠뜨려도 `blog_images.py`가 자동으로 넣는다
   - 포트폴리오 배너: images에 `{"file": "03b_portfolio.png", "template": "portfolio", "site": "<사이트 키>"}` + blocks의 포트폴리오 설명 문단 바로 뒤에 `{"t": "img", "file": "03b_portfolio.png"}`. 링크는 `assets/sites/sites.json`의 해당 사이트 주소로 자동 채워진다. 수 의료원(clinic)은 쓰지 않는다
