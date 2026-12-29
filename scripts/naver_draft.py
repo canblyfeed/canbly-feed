@@ -242,6 +242,9 @@ def order_problems(blocks, comps):
             if not lines:
                 continue
             kind, want, name = 'text', lines[0], lines[0][:25]
+            hit = next((c[1] for c in comps[pos:] if c[0] == 'text' and want in norm(c[1])), None)
+            if hit is not None:     # 첫 줄은 맞아도 뒷줄이 다른 곳으로 옮겨질 수 있다(2026-12-29)
+                problems += [x[:25] for x in lines[1:] if x not in norm(hit)]
         for j in range(pos, len(comps)):
             if comps[j][0] == kind and want in norm(comps[j][1]):
                 # 글은 한 칸에 이어 붙을 수 있어 같은 칸부터 다시 찾는다
@@ -261,14 +264,14 @@ def check_order(fr, blocks):
                      : e.classList.contains('se-text') ? 'text' : 'other', e.innerText || ''])""")
     except Exception as e:
         log('글 순서를 확인하지 못함', repr(e))
-        return
+        return True
     bad = order_problems(blocks, comps)
     if bad:
         log('경고: 순서가 다르거나 빠진 곳:', ' / '.join(bad))
         log('편집기에 들어간 순서:', ' | '.join(k + ':' + norm(t)[:60] for k, t in comps))
-        notify('임시저장 글의 순서를 확인해 주세요: ' + bad[0])
     else:
         log('글 순서 확인: 인용구·글·사진이 원래 순서대로 들어감')
+    return not bad
 
 
 def to_end(page, fr):
@@ -523,7 +526,7 @@ def add_quote(page, fr, text, cite=''):
     to_end(page, fr)
 
 
-def write_draft(date, watch=False):
+def write_draft(date, watch=False, last=False):
     cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'config.json'), encoding='utf-8'))
     done = os.path.join(HOME, 'done', date)
     if os.path.exists(done) and not watch:
@@ -531,6 +534,9 @@ def write_draft(date, watch=False):
         return
     post, d = download_retry(date)
     log(date, '글 받음:', post['title'])
+    for b in post['blocks']:
+        if b['t'] == 'text':        # 편집기가 &lt; &gt; 를 글자 그대로 보여 준다(2026-12-29). 모양이 같은 전각 괄호로 바꾼다
+            b['html'] = b['html'].replace('&lt;', '＜').replace('&gt;', '＞')
     with sync_playwright() as p:
         ctx = open_browser(p)
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
@@ -570,7 +576,10 @@ def write_draft(date, watch=False):
         if post.get('tags'):
             paste_html(page, fr, '<p>' + ' '.join('#' + t for t in post['tags']) + '</p>')
         center_all_images(page, fr)
-        check_order(fr, post['blocks'])
+        if not check_order(fr, post['blocks']):
+            if not (last or watch):     # 저장하지 않고 새 글로 한 번 더. 그래도 틀리면 저장하고 알린다
+                raise RuntimeError('글이 원래 순서대로 들어가지 않았습니다')
+            notify('임시저장 글에 순서가 틀린 곳이 있습니다. 발행 전에 확인해 주세요')
         os.makedirs(LOGS, exist_ok=True)
         shot = os.path.join(LOGS, f'{date}_before_save.png')
         page.screenshot(path=shot, full_page=False)
@@ -617,7 +626,7 @@ if __name__ == '__main__':
                     raise
                 log(a.date, '중간에 멈춤, 처음부터 한 번 더:', repr(e))
                 time.sleep(10)
-                write_draft(a.date, a.watch)
+                write_draft(a.date, a.watch, last=True)
         except urllib.error.HTTPError as e:
             log(a.date, '오늘 글이 아직 없습니다', e)
             notify('오늘 글이 아직 없어 저장하지 못했습니다')
