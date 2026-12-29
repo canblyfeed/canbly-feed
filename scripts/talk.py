@@ -19,12 +19,12 @@ def beat(reel,T,add,x,rng):
     def stab(f):t=x(.4);return sum(np.sin(2*np.pi*f*k*t)/k for k in (1,2,3,4))*np.exp(-t*9)*np.minimum(1,t*500)
     ch=[(220,261.63,329.63),(174.61,220,261.63),(130.81*2,329.63,392),(196,246.94,293.66)]
     for i in range(int(T/q+.01)):
-        t=i*q;m=ch[i//4%4];quiet=a<=t<b
+        t=i*q;m=ch[i//4%4];quiet=a<=t<b;lv=1.15 if t>=b else min(1,.45+.55*t/max(a*.75,1))   # 작게 시작해 점점 키우고, 쉬었다가 크게 터진다
         if not quiet:
-            add(t,kick(),.34)
-            if i%2:add(t,clap(),.1,0,.3)
-            add(t+q/2,hat(),.13,.3)
-            for k in (.5,.75):add(t+q*k,bass(m[0]/4),.1)
+            add(t,kick(),.34*lv)
+            if i%2 and t>=q*4:add(t,clap(),.1*lv,0,.3)
+            if t>=q*8:add(t+q/2,hat(),.13*lv,.3)
+            for k in (.5,.75):add(t+q*k,bass(m[0]/4),.1*lv)
         for k in ((0,) if quiet else (0,.75) if i%2==0 else (.5,)):
             for f in m:add(t+q*k,stab(f*2),.02 if quiet else .032,[-.35,.35][i%2],.6)
     if b<T:
