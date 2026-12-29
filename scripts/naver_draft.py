@@ -7,7 +7,7 @@
 매일(자동):  python3 naver_draft.py                ← 오늘 날짜 글을 임시저장
 특정 날짜:   python3 naver_draft.py --date 2026-12-02 --watch   ← 화면을 보면서 실행(저장 전 확인)
 이미지 링크: blocks의 img에 "link"가 있으면 네이버 편집기에서 이미지를 눌러 링크를 건다. 못 걸면 링크 한 줄을 대신 넣고 logs에 버튼 목록을 남긴다
-이미지 정렬: 모든 이미지를 [가운데 정렬]로 맞추고, 저장 전에 한 장씩 다시 확인해 logs에 남긴다
+이미지 정렬: 모든 이미지를 [가운데 정렬]로 맞추고, 본문을 다 넣은 뒤 한 장씩 확인해 logs에 남긴다
 
 설정: 같은 폴더의 config.json  {"blog_id": "네이버 블로그 아이디"}
 """
@@ -274,7 +274,14 @@ def check_order(fr, blocks):
 def to_end(page, fr):
     """본문 맨 끝 문단으로 커서 이동"""
     last = fr.locator('.se-component.se-text .se-text-paragraph').last
-    last.click()
+    # 가운데 정렬된 빈 문단은 깜빡이는 커서 막대가 한가운데를 가려 누를 수 없다(2026-12-29).
+    # 왼쪽 끝도 가운데도 아닌 곳을 누르고, 그래도 가려지면 가려진 채로 누른다
+    box = last.bounding_box() or {'width': 40, 'height': 20}
+    pos = {'x': box['width'] * 0.25, 'y': box['height'] / 2}
+    try:
+        last.click(position=pos, timeout=5000)
+    except PWTimeout:
+        last.click(position=pos, force=True, timeout=5000)
     page.keyboard.press('End')
     page.keyboard.press('Control+End' if sys.platform != 'darwin' else 'Meta+ArrowDown')
 
@@ -436,7 +443,8 @@ def center_image(page, fr, comp):
 
 
 def center_all_images(page, fr):
-    """본문을 다 넣은 뒤 모든 사진이 가운데 정렬인지 확인하고, 아닌 사진은 한 번 더 맞춘다"""
+    """본문을 다 넣은 뒤 모든 사진을 가운데 정렬한다. 글을 넣는 중간에 하면 그다음에 생기는 글까지
+    가운데로 바뀌고 저장이 멈춘 것으로 보여(2026-12-29) 맨 마지막에 한 번에 한다"""
     try:
         comps = fr.locator('.se-component.se-image')
         total = comps.count()
@@ -445,6 +453,9 @@ def center_all_images(page, fr):
     except Exception as e:
         log('사진 정렬을 확인하지 못함', repr(e))
         return
+    centered = fr.locator('.se-component.se-text .se-text-paragraph-align-center').count()
+    if centered:
+        log(f'참고: 가운데 정렬된 본문 문단이 {centered}개 있습니다')
     if bad:
         log(f'경고: 가운데 정렬이 안 된 사진: {total}장 중', ', '.join(f'{n}번째' for n in bad))
         notify(f'가운데 정렬이 안 된 사진이 {len(bad)}장 있습니다. 임시저장 글을 확인해 주세요')
@@ -543,8 +554,6 @@ def write_draft(date, watch=False):
                     paste_html(page, fr, b['html'])
             elif b['t'] == 'img':
                 add_image(page, fr, os.path.join(d, b['file']))
-                center_image(page, fr, fr.locator('.se-component.se-image').last)
-                to_end(page, fr)
                 if b.get('link'):
                     if set_image_link(page, fr, b['link']):
                         log('이미지 링크 걸림:', b['file'], b['link'])
