@@ -1,0 +1,4 @@
+.ln{display:block}
+.mv .ln{clip-path:inset(0 -10% 100% -10%);transform:translateY(55%);transition:clip-path 1s cubic-bezier(.22,1,.36,1) calc(var(--l)*.13s + var(--w,0s)),transform 1s cubic-bezier(.22,1,.36,1) calc(var(--l)*.13s + var(--w,0s))}.mv .sn>.ln,.mv .on .ln{clip-path:inset(-20% -10% -20% -10%);transform:none}
+.mv .dw svg *{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}.mv .dw.sn svg *{animation:dw 1.5s cubic-bezier(.5,0,.2,1) calc(var(--d,0)*.14s + .2s) forwards}@keyframes dw{1%{opacity:1}to{opacity:1;stroke-dashoffset:0}}
+.mv .wp{clip-path:inset(var(--wt,0) var(--wr,0) var(--wb,0) 0);transition:clip-path 1.2s cubic-bezier(.22,1,.36,1) calc(var(--d,0)*.09s)}.mv .wp>img{transform:scale(1.18);transition:transform 1.6s cubic-bezier(.22,1,.36,1) calc(var(--d,0)*.09s)}.mv .sn>.wp,.mv .sn .wp{clip-path:inset(0)}.mv .sn .wp>img{transform:none}
