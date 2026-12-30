@@ -1,8 +1,10 @@
 // 박자에 맞춘 릴스 공통(talk.js 다음에 불러온다): 박자 튕김, 말과 똑같은 자막, 표시, 저장 그림. 편마다 FILM(t)만 새로 쓴다
-const O='#c2552d',V='#0B7A68',Q=.5;
+const O='#c2552d',V='#0B7A68';
+// 한 박자의 길이(초). reel.json의 bpm을 따른다
+let Q=.5;const init0=window.init;window.init=r=>{Q=60/(r.bpm||120);return init0(r)};
 const hit=t=>Math.exp(-(t%Q)/Q*5),pop=(t,at,a=.28)=>{const p=P(t,at,.24);return t<at?'opacity:0':`transform:scale(${1+a*Math.pow(1-p,3)-.05*Math.sin(Math.PI*p)*(1-p)})`};
 // 자막: 나레이션 글자를 그대로, 그 단어를 말하는 순간에 하나씩(reel.json의 words). 화면에 말과 다른 제목은 두지 않는다
-const say=(t,col=K)=>{const N=R.narration,k=N.findLastIndex(n=>t>=Math.floor(n[0]*2)/2),g=R.words.filter(w=>w[0]==k),on=g.filter(w=>t>=w[2]).pop();if(!on)return '';
+const say=(t,col=K)=>{const N=R.narration,k=N.findLastIndex(n=>t>=n[0]-.04),g=R.words.filter(w=>w[0]==k),on=g.filter(w=>t>=w[2]).pop();if(!on)return '';
  return `<div class="ln" style="font-size:88px;top:272px;color:${col}">${g.filter(w=>w[1]==on[1]).map(([,,a,q])=>`<span style="display:inline-block;${pop(t,a,.16)}">${q.replace(/[.,]$/,'')}</span>`).join(' ')}</div>`};
 const at=(q,from=0)=>R.words.find(w=>w[3].startsWith(q)&&w[2]>=from)[2];
 const wrap=(t,html)=>`<div class="f" style="transform-origin:540px 860px;transform:scale(${1+.014*hit(t)})">${html}</div>`;
