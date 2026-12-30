@@ -1,0 +1,32 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><link rel="stylesheet" href="talk.css"><style>
+.c{display:flex;align-items:center;justify-content:center;white-space:nowrap}.pg{position:absolute}.pg svg{position:absolute}
+.r{display:flex;justify-content:space-between;font-weight:600}
+</style><body><div class="f" id="F"></div><script src="talk.js"></script><script src="beat.js"></script><script>
+// 캔바 코라로 직접 해 본 기록. 대화와 홈페이지 화면은 2026-12-31에 실제로 만든 것을 캡처했다(assets/sites/cora). 무료 요금제, 주소는 @mktlib_official
+const A='../../assets/sites/cora/',MINT='#bfe6dc',N='#15294b';
+const ex=(col=K)=>`<div class="ex c" style="left:0;width:1080px;top:1390px;font-size:32px;color:${col}">코라를 실제로 쓴 화면</div>`;
+const el=(x,y,w,h,st,html='',cls='')=>`<div class="${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}">${html}</div>`;
+const img=(n,x,y,w,st='')=>`<img src="${A}${n}.png" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;${st}">`;
+const shell=(x,y,w,h,st,html,r=36)=>`<div class="pg" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border:10px solid ${K};border-radius:${r}px;background:#fff;${st}">${html}</div>`;
+const U='instagram.com/mktlib_official',bar=(y,n,st='')=>`<div class="pg" style="left:60px;top:${y}px;width:960px;height:150px;border:8px solid ${K};border-radius:75px;background:#fff;${st}"><svg style="left:40px;top:35px" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="${K}" stroke-width="2.6" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.300 1.300M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.300-1.300"/></svg>${el(126,0,800,134,'font-size:56px;font-weight:700;justify-content:flex-start',U.slice(0,n),'c')}</div>`;
+// 캡처 카드: 너비 w0짜리 원본을 940으로 키운다. hl은 형광펜 칸 [x,y,너비,높이,나타나는 초]
+const cap=(t,n,w0,h0,y,st='',hl=[])=>{const k=940/w0;return shell(60,y,960,h0*k+76,`background:${n=='ask'||n=='bio'?'#f0e8fe':'#fff'};`+st,img(n,0,28,940)+hl.map(([x,yy,w,h,a])=>el(x*k,28+yy*k,w*k*E(P(t,a,.22)),h*k,`background:${Y};mix-blend-mode:multiply`)).join(''),40)};
+const web=(st='')=>shell(60,520,960,690,st,el(0,0,940,70,`border-bottom:3px solid #dfe3e6`)+[0,1,2].map(i=>el(30+i*32,26,18,18,'border-radius:9px;background:#c9ced4')).join('')+img('desktop',0,70,940));
+// 휴대폰: off는 원본(400 너비) 기준으로 내린 거리
+const phone=(off,st='',x=290)=>shell(x,430,500,930,st,img('mobile',0,-off*1.2,480),64);
+FILM=t=>{
+ const n=R.narration.findLastIndex(q=>t>=q[0]-.035),s=n<0?0:R.narration[n][0]-.03,o=pop(t,s,.13);
+ if(n<=0){const a=at('홈페이지가');return bg(Y)+wrap(t,bar(t<a?720:440,Math.round(U.length*C((t+.1)/.7)),pop(t,-.2,.1))+(t<a?'':`<div class="c" style="left:60px;top:660px;width:960px;height:640px;border:12px dashed ${K};border-radius:40px;font-size:380px;font-weight:900;color:${K};${pop(t,a,.2)}">?</div>`))+say(t)}
+ if(n==1)return bg(K)+wrap(t,cap(t,'ask',755,196,680,o))+ex(W)+say(t,W);
+ if(n==2)return bg(W)+wrap(t,cap(t,'ask',755,196,680,`transform:scale(${1+.05*P(t,s,1.9)})`,[[36,4,719,50,at('주소를')],[36,62,60,50,at('주소를')+.15]]))+ex()+say(t);
+ if(n==3)return bg('#ffd9cc')+wrap(t,cap(t,'fail',736,280,640,o,[[18,2,534,48,at('안')]])+`<div class="f" style="transform:translate(60px,100px)">${X(t,at('안'))}</div>`)+ex()+say(t);
+ if(n==4)return bg(MINT)+wrap(t,cap(t,'bio',762,345,600,o))+ex()+say(t);
+ if(n==5){const a=at('35초'),z=t<a?0:Math.min(35,Math.round(35*(t-a)/.25)),b=c.burst;
+  if(t>=b)return bg(K)+phone([600,1130,2180,2790][Math.floor((t-b)/(Q/4))%4])+say(t,W);
+  return bg(K)+wrap(t,`<div class="c" style="left:0;width:1080px;top:560px;height:440px;font-size:400px;font-weight:900;color:${Y}">${z}초</div>`+`<div class="pg" style="left:150px;top:1100px;width:780px;height:90px;border-radius:45px;background:#f7f4fe;${pop(t,a+.2,.2)}">${img('35',0,0,780)}</div>`)+say(t,W)}
+ if(n==6)return bg(Y)+wrap(t,web(o))+ex()+say(t);
+ if(n==7)return bg(W)+wrap(t,phone(L(0,2840,M(P(t,s+.15,1.4))),o))+ex()+say(t);
+ if(n==8){const a=at('연결이');return bg('#ffd9cc')+wrap(t,t<a?phone(380,o)+`<div style="left:310px;top:${430+10+(595-380)*1.2}px;width:300px;height:104px;border:10px solid ${O};border-radius:20px;${pop(t,at('카톡'),.2)}"></div>`:cap(t,'button',722,235,680,pop(t,a,.13),[[420,120,248,46,a+.1],[60,178,322,46,a+.3]])+`<div class="f" style="transform:translate(60px,140px)">${X(t,at('안',a))}</div>`)+ex()+say(t)}
+ if(n==9){const k=E(P(t,at('이어'),.3)),z=900/196;return bg(MINT)+wrap(t,`<div class="pg" style="left:260px;top:520px;width:560px;height:163px;border-radius:20px;border:8px solid ${K};${o}">${img('desktop',-27*560/196-6,-540*560/196-6,1126*560/196)}</div>`+`<div style="left:532px;top:690px;width:16px;height:${230*k}px;background:${K}"></div>`+`<svg style="left:390px;top:920px;${pop(t,at('줘야'),.3)}" width="300" height="300" viewBox="0 0 24 24"><path d="M3 4h18v13H11l-5 4v-4H3z" fill="${Y}" stroke="${K}" stroke-width="1"/>${[0,1,2].map(i=>`<circle cx="${8+i*4}" cy="10.500" r="1.300" fill="${K}"/>`).join('')}</svg>`)+say(t)}
+ return bg(Y)+wrap(t,mark(o,E(P(t,at('캡션에'),.3))))+`<div style="left:0;width:1080px;top:1180px;text-align:center;font-size:44px;font-weight:600;color:${K}">@mktlib_official</div>`+say(t)};
+</script></body></html>

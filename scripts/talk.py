@@ -12,11 +12,13 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));FPS=60;SR=48000;N=
 def beat(reel,T,add,x,rng):
     """박자형 배경음: reel.json에 bpm이 있으면 쓴다. drop은 [드럼을 쉬는 초, 다시 터지는 초]. cues를 박자(60/bpm초)의 배수로 적어야 화면이 박자에 맞는다"""
     q=60/reel['bpm'];a,b=reel.get('drop',[T,T])
-    def kick():t=x(.32);return np.sin(2*np.pi*(46*t+7*(1-np.exp(-t*28))))*np.exp(-t*11)
+    # 휴대폰 스피커는 낮은 소리를 거의 못 낸다. 북에는 딱 소리를, 베이스에는 배음을 더하고 가락을 가운데 음역에 둔다
+    def kick():t=x(.32);return np.sin(2*np.pi*(46*t+7*(1-np.exp(-t*28))))*np.exp(-t*11)+.45*np.sin(2*np.pi*(320*t+4*(1-np.exp(-t*90))))*np.exp(-t*45)
     def clap():t=x(.2);n=rng.normal(size=len(t));return np.diff(n,prepend=0)*(np.exp(-t*28)+.5*np.exp(-np.maximum(0,t-.012)*40)*(t>.012))*.5
     def hat():t=x(.06);return np.diff(np.diff(rng.normal(size=len(t)),prepend=0),prepend=0)*np.exp(-t*85)*.3
-    def bass(f):t=x(q*.46);return np.tanh(1.6*np.sin(2*np.pi*f*t)+.5*np.sin(4*np.pi*f*t))*np.minimum(1,t*300)*np.minimum(1,(q*.46-t)*60)
+    def bass(f):t=x(q*.46);return np.tanh(2.6*np.sin(2*np.pi*f*t)+1.2*np.sin(4*np.pi*f*t)+.8*np.sin(6*np.pi*f*t))*np.minimum(1,t*300)*np.minimum(1,(q*.46-t)*60)
     def stab(f):t=x(.4);return sum(np.sin(2*np.pi*f*k*t)/k for k in (1,2,3,4))*np.exp(-t*9)*np.minimum(1,t*500)
+    def lead(f):t=x(.34);return sum(np.sin(2*np.pi*f*k*t)/k**1.3 for k in (1,2,3,5))*np.exp(-t*8)*np.minimum(1,t*600)
     ch=[(220,261.63,329.63),(174.61,220,261.63),(130.81*2,329.63,392),(196,246.94,293.66)]
     for i in range(int(T/q+.01)):
         t=i*q;m=ch[i//4%4];quiet=a<=t<b;lv=1.15 if t>=b else min(1,.45+.55*t/max(a*.75,1))   # 작게 시작해 점점 키우고, 쉬었다가 크게 터진다
@@ -24,9 +26,11 @@ def beat(reel,T,add,x,rng):
             add(t,kick(),.34*lv)
             if i%2 and t>=q*4:add(t,clap(),.1*lv,0,.3)
             if t>=q*8:add(t+q/2,hat(),.13*lv,.3)
-            for k in (.5,.75):add(t+q*k,bass(m[0]/4),.1*lv)
+            for k in (.5,.75):add(t+q*k,bass(m[0]/4),.12*lv)
         for k in ((0,) if quiet else (0,.75) if i%2==0 else (.5,)):
-            for f in m:add(t+q*k,stab(f*2),.02 if quiet else .032,[-.35,.35][i%2],.6)
+            for f in m:add(t+q*k,stab(f*2),.05 if quiet else .075,[-.35,.35][i%2],.6)
+        for k,o in enumerate((0,2,1,2) if i%2==0 else (2,1,0,1)):   # 16분음표 가락
+            if t>=q*4 or k%2==0:add(t+q*k/4,lead(m[o]*(4 if k==1 else 2)),(.05 if quiet else .085)*lv,[-.3,.3][k%2],.5)
     if b<T:
         n=x(b-a);r=rng.normal(size=len(n));add(a,np.diff(r,prepend=0)*(n/(b-a))**2.5*.5,.13)
         for k in range(8):add(b-q*2+k*q/4,clap(),.02+.01*k)
@@ -67,8 +71,10 @@ def sound(reel,voice,path):
     raw=subprocess.run(['ffmpeg','-loglevel','error','-i',voice,'-af','highpass=f=70,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120,loudnorm=I=-16:TP=-2:LRA=9','-ar',str(SR),'-ac','1','-f','f32le','-'],capture_output=True,check=True).stdout
     v=np.zeros(n);r=np.frombuffer(raw,'<f4')[:n];v[:len(r)]=r
     # 말하는 동안 배경을 절반으로 낮춘다
-    w=int(SR*.02);e=np.sqrt(np.convolve(v[:len(v)//w*w].reshape(-1,w).__pow__(2).mean(1),np.ones(15)/15,'same'));d=1-(.38 if reel.get('bpm') else .5)*np.clip(e/.03,0,1);out*=np.interp(np.arange(n),np.arange(len(d))*w,d)[:,None]
+    w=int(SR*.02);e=np.sqrt(np.convolve(v[:len(v)//w*w].reshape(-1,w).__pow__(2).mean(1),np.ones(15)/15,'same'));d=1-(.3 if reel.get('bpm') else .5)*np.clip(e/.03,0,1);out*=np.interp(np.arange(n),np.arange(len(d))*w,d)[:,None]
     db=lambda a:20*np.log10(np.sqrt((a**2).mean())+1e-9);print(f'목소리 {db(v[:int(SR*T)]):.1f}dB, 배경 {db(out[:int(SR*T)]):.1f}dB')
+    hp=lambda a:np.fft.irfft(np.fft.rfft(a)*(np.fft.rfftfreq(len(a),1/SR)>300),len(a))   # 휴대폰 스피커로 들리는 만큼만
+    print(f'휴대폰 스피커 기준: 목소리 {db(hp(v[:int(SR*T)])):.1f}dB, 배경 {db(hp(out[:int(SR*T)].mean(1))):.1f}dB')
     out=(out+v[:,None])[:int(SR*T)];f=int(SR*.8);out[-f:]*=np.linspace(1,0,f)[:,None];out=np.clip(out,-.98,.98)
     with wave.open(path,'wb') as w:w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((out*32767).astype('<i2').tobytes())
 
