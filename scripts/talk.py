@@ -58,6 +58,10 @@ def sound(reel,voice,path):
     for k in reel['sfx']['sweep']:add(c[k],sweep(.5,1800),.16)
     for k in reel['sfx']['turn']:add(c[k]-.15,sweep(.45,900),.12)
     for k,late,f in reel['sfx']['ping']:add(c[k]+late,pluck(f,.9,4),.12,0,.5)
+    # 효과음 파일: fx는 [초, assets/sfx 이름, 크기] 목록. 파일에서 가장 큰 순간을 그 초에 맞춘다(assets/sfx/README.md)
+    for at,name,g in reel.get('fx',[]):
+        raw=subprocess.run(['ffmpeg','-loglevel','error','-i',f'{R}/assets/sfx/{name}.wav','-ar',str(SR),'-ac','1','-f','f32le','-'],capture_output=True,check=True).stdout
+        w=np.frombuffer(raw,'<f4').astype(float);w=w/np.abs(w).max();i=int(np.abs(w).argmax()-at*SR);add(max(0,-i/SR),w[max(0,i):],g,0,.15)
     t=x(1.3);ir=rng.normal(size=(len(t),2))*np.exp(-t*4.5)[:,None];m=2**int(np.ceil(np.log2(n+len(t))))
     out=dry+np.fft.irfft(np.fft.rfft(wet,m,0)*np.fft.rfft(ir,m,0),m,0)[:n]*.035
     raw=subprocess.run(['ffmpeg','-loglevel','error','-i',voice,'-af','highpass=f=70,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120,loudnorm=I=-16:TP=-2:LRA=9','-ar',str(SR),'-ac','1','-f','f32le','-'],capture_output=True,check=True).stdout
