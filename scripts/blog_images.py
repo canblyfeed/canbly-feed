@@ -168,11 +168,11 @@ def cta(d):
 {logo('#FFFFFF')}
 <div class="eb" style="margin-top:60px">CONTACT</div>
 <div style="font-size:78px;font-weight:800;line-height:1.28;color:#fff;margin-top:22px">{t(d.get('title', '우리 가게 홈페이지\n[[카카오톡]]으로 상담하세요'))}</div>
-<div style="font-size:36px;color:#C9CED8;line-height:1.6;margin-top:30px">{t(d.get('desc', '카카오톡 채널 마케팅 도서관으로\n주소만 보내주세요'))}</div>
+<div style="font-size:36px;color:#C9CED8;line-height:1.6;margin-top:30px">{t(d.get('desc', '카카오톡 채널 마케팅 도서관으로\n업종만 알려 주세요'))}</div>
 <div style="display:flex;gap:40px;align-items:center;margin-top:56px">
  <img src="{qsrc}" style="width:230px;height:230px;border-radius:12px">
  <div style="text-align:left"><div style="background:#FEE500;color:#191919;font-size:40px;font-weight:800;padding:24px 36px;border-radius:14px">카카오톡 상담하기</div>
- <div style="color:#C9CED8;font-size:28px;margin-top:16px">QR을 찍거나 본문 링크를 눌러 주세요</div></div>
+ <div style="color:#C9CED8;font-size:28px;margin-top:16px">QR을 찍거나 이 이미지를 눌러 주세요</div></div>
 </div></body>"""
 
 
@@ -260,6 +260,14 @@ def check_rules(spec):
     hit = sorted({m for w in words for m in BANNED.findall(w)})
     if hit:
         bad.append('점검·체크 내용은 쓰지 않습니다. 이 말을 빼세요: ' + ', '.join(hit))
+    if 'pf.kakao.com' in text:
+        bad.append('글에 카톡 주소를 적지 않습니다. 위쪽 문의 배너 하나면 됩니다. 링크 줄을 빼세요')
+    tpl = {im['file']: im['template'] for im in spec['images']}
+    seen = False     # 문의 안내(＜ ... 문의하기 ＞)는 위쪽 문의 배너 앞에 한 번만(2026-12-30)
+    for b in spec['blocks']:
+        seen = seen or (b['t'] == 'img' and tpl.get(b['file']) == 'contact')
+        if seen and b['t'] == 'text' and re.search(r'(＜|&lt;)[^＞&]*문의', b['html']):
+            bad.append('글 아래쪽의 ＜ 문의하기 ＞ 문구를 빼세요')
     if any(im['template'] == 'checkpoint' for im in spec['images']):
         bad.append('template checkpoint 대신 problem을 쓰세요')
     unused = {im['file'] for im in spec['images']} ^ {b['file'] for b in spec['blocks'] if b['t'] == 'img'}
