@@ -565,6 +565,9 @@ def write_draft(date, watch=False, last=False):
                         log('이미지 링크 걸림:', b['file'], b['link'])
                     elif link_follows(post['blocks'], i):
                         log('이미지 링크 대신 바로 뒤 글의 같은 링크를 씀:', b['file'])
+                    elif any(x.get('link') == b['link'] for x in post['blocks'][:i]):
+                        # 같은 링크가 위쪽 문의 배너에 이미 있다. 글 아래에 카톡 링크를 또 넣지 않는다(2026-12-30)
+                        log('이미지 링크를 걸지 못했지만 위쪽에 같은 링크가 있어 넘어감:', b['file'])
                     else:
                         # 이미지에 링크를 못 걸면 바로 아래에 링크 한 줄을 넣어 둔다(링크는 살린다)
                         log('경고: 이미지 링크를 걸지 못해 링크 한 줄로 대신 넣음:', b['file'])
