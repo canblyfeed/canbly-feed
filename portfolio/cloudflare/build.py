@@ -1,8 +1,10 @@
-# 시안 5개를 클라우드플레어에 올릴 폴더로 바꾼다. 글 속에 든 사진을 파일로 꺼내 빨리 뜨게 한다. python3 build.py
+# 시안 5개를 클라우드플레어에 올릴 폴더로 바꾼다. 글 속에 든 사진을 파일로 꺼내 빨리 뜨게 한다. python3 build.py bath-kitchen 처럼 이름을 주면 그곳만 만든다
 import re,os,base64,hashlib,json,shutil,urllib.parse,mimetypes
 H=os.path.dirname(os.path.abspath(__file__));R=H+'/../restyle/out/'
 S={'bath-kitchen':H+'/../bath/clean/index.html','ongyeol-clean':R+'clean/index.html','saeon-tax':R+'tax/index.html','heaven-villa':R+'villa/index.html','dohaeul-clinic':R+'clinic/index.html'}
+import sys
 for n,p in S.items():
+    if sys.argv[1:] and n not in sys.argv[1:]:continue
     s=open(p).read();d=f'{H}/{n}';os.makedirs(d+'/i',exist_ok=True)
     def f(m):
         b=base64.b64decode(urllib.parse.unquote(m[2]));h=hashlib.sha256(b).hexdigest()[:12]+'.'+m[1].replace('jpeg','jpg');open(f'{d}/i/{h}','wb').write(b);return '/i/'+h
